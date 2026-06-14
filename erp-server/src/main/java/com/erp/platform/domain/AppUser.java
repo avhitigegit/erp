@@ -1,5 +1,8 @@
 package com.erp.platform.domain;
 
+import com.erp.platform.api.AuditEntityListener;
+import com.erp.platform.api.Audited;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -7,7 +10,9 @@ import org.hibernate.annotations.SQLRestriction;
 
 import java.util.UUID;
 
+@Audited
 @Entity
+@EntityListeners(AuditEntityListener.class)
 @Table(name = "app_user", schema = "platform",
         indexes = @Index(name = "idx_app_user_company", columnList = "company_id"))
 @SQLRestriction("deleted = false")
@@ -23,6 +28,7 @@ public class AppUser extends BaseEntity {
 
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 

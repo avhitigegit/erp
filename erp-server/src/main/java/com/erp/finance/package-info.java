@@ -9,6 +9,6 @@
  */
 @org.springframework.modulith.ApplicationModule(
         displayName = "Finance",
-        allowedDependencies = {"platform"}
+        allowedDependencies = {"platform::api", "inventory::api", "inventory", "procurement"}
 )
 package com.erp.finance;

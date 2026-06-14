@@ -6,7 +6,7 @@ import com.erp.platform.domain.RolePermissionId;
 import com.erp.platform.infrastructure.PermissionRepository;
 import com.erp.platform.infrastructure.RolePermissionRepository;
 import com.erp.platform.infrastructure.RoleRepository;
-import com.erp.platform.infrastructure.security.HasPermission;
+import com.erp.platform.api.HasPermission;
 import com.erp.platform.web.dto.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -113,7 +113,7 @@ public class RoleService {
                                 Collectors.toList())));
     }
 
-    // ── helpers ────────────────────────────────────────────────────────────────
+    // â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     private RoleResponse toResponse(Role role) {
         List<String> permissions = rolePermissionRepository.findByIdRoleId(role.getId()).stream()

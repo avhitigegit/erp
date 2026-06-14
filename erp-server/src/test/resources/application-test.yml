@@ -7,6 +7,10 @@ spring:
     hibernate:
       ddl-auto: none
     show-sql: false
+  mail:
+    host: localhost
+    port: 1025
+    username: test@erp.local
 
 app:
   jwt:

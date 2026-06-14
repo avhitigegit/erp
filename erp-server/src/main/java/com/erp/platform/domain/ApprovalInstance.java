@@ -48,6 +48,9 @@ public class ApprovalInstance {
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    @Column(precision = 15, scale = 2)
+    private java.math.BigDecimal amount;
+
     @Column(name = "completed_at")
     private Instant completedAt;
 }

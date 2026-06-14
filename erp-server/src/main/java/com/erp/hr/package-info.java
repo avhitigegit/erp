@@ -10,6 +10,6 @@
  */
 @org.springframework.modulith.ApplicationModule(
         displayName = "HR",
-        allowedDependencies = {"platform"}
+        allowedDependencies = {"platform::api"}
 )
 package com.erp.hr;

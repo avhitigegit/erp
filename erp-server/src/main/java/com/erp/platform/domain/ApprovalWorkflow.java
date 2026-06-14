@@ -1,12 +1,16 @@
 package com.erp.platform.domain;
 
+import com.erp.platform.api.AuditEntityListener;
+import com.erp.platform.api.Audited;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.UUID;
 
+@Audited
 @Entity
+@EntityListeners(AuditEntityListener.class)
 @Table(name = "approval_workflow", schema = "platform",
         indexes = @Index(name = "idx_approval_workflow_company", columnList = "company_id"))
 @Getter

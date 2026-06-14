@@ -1,5 +1,6 @@
 package com.erp.platform.api;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
@@ -19,4 +20,16 @@ public interface PlatformApi {
 
     /** Returns the next formatted document number (e.g. "PR-2026-0001"). Implemented in Step 6. */
     String nextDocumentNumber(String docType);
+
+    /** Overload for use in event listeners where there is no security context. */
+    String nextDocumentNumber(String docType, UUID companyId);
+
+    /**
+     * Starts an approval workflow instance for the given document.
+     * Returns the new ApprovalInstance id so the caller can store it.
+     */
+    UUID initiateApproval(String documentType, UUID documentId, String documentNumber, BigDecimal amount);
+
+    /** Returns the configured direct purchase threshold (amount above which a PR+PO flow is required). */
+    BigDecimal getDirectPurchaseThreshold();
 }

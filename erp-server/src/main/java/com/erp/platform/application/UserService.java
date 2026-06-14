@@ -6,7 +6,7 @@ import com.erp.platform.domain.UserRoleId;
 import com.erp.platform.infrastructure.AppUserRepository;
 import com.erp.platform.infrastructure.RoleRepository;
 import com.erp.platform.infrastructure.UserRoleRepository;
-import com.erp.platform.infrastructure.security.HasPermission;
+import com.erp.platform.api.HasPermission;
 import com.erp.platform.web.dto.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -123,7 +123,7 @@ public class UserService {
         appUserRepository.save(user);
     }
 
-    // ── helpers ────────────────────────────────────────────────────────────────
+    // â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     private void saveUserRoles(UUID userId, List<UUID> roleIds) {
         List<UserRole> userRoles = roleIds.stream()

@@ -9,4 +9,8 @@ import java.util.UUID;
 public interface ProjectSiteRepository extends JpaRepository<ProjectSite, UUID> {
 
     List<ProjectSite> findByCompanyIdAndStatus(UUID companyId, String status);
+
+    List<ProjectSite> findByCompanyId(UUID companyId);
+
+    java.util.Optional<ProjectSite> findByCompanyIdAndCode(UUID companyId, String code);
 }

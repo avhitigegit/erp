@@ -7,6 +7,6 @@
  */
 @org.springframework.modulith.ApplicationModule(
         displayName = "Procurement",
-        allowedDependencies = {"platform"}
+        allowedDependencies = {"platform::api", "inventory::api"}
 )
 package com.erp.procurement;

@@ -1,4 +1,4 @@
-package com.erp.platform.infrastructure.security;
+package com.erp.platform.api;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

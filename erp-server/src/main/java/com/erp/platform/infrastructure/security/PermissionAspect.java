@@ -1,5 +1,6 @@
 package com.erp.platform.infrastructure.security;
 
+import com.erp.platform.api.HasPermission;
 import com.erp.platform.application.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;

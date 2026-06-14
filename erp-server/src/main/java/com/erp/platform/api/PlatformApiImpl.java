@@ -1,9 +1,16 @@
 package com.erp.platform.api;
 
+import com.erp.platform.application.AppSettingService;
+import com.erp.platform.application.ApprovalService;
 import com.erp.platform.application.CurrentUser;
+import com.erp.platform.application.DocumentSequenceService;
+import com.erp.platform.application.ProjectSiteService;
+import com.erp.platform.web.dto.InitiateApprovalRequest;
+import com.erp.platform.web.dto.ProjectSiteResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Component
@@ -11,6 +18,10 @@ import java.util.UUID;
 class PlatformApiImpl implements PlatformApi {
 
     private final CurrentUser currentUser;
+    private final ProjectSiteService projectSiteService;
+    private final DocumentSequenceService documentSequenceService;
+    private final ApprovalService approvalService;
+    private final AppSettingService appSettingService;
 
     @Override
     public UUID getCurrentCompanyId() {
@@ -29,13 +40,30 @@ class PlatformApiImpl implements PlatformApi {
 
     @Override
     public ProjectSiteDto getProjectSite(UUID id) {
-        // Implemented in Step 6 (ProjectSiteService)
-        throw new UnsupportedOperationException("getProjectSite not yet implemented");
+        ProjectSiteResponse r = projectSiteService.get(id);
+        return new ProjectSiteDto(r.id(), r.companyId(), r.code(), r.name(), r.type(), r.status());
     }
 
     @Override
     public String nextDocumentNumber(String docType) {
-        // Implemented in Step 6 (DocumentSequenceService)
-        throw new UnsupportedOperationException("nextDocumentNumber not yet implemented");
+        return documentSequenceService.nextNumber(docType);
+    }
+
+    @Override
+    public String nextDocumentNumber(String docType, UUID companyId) {
+        return documentSequenceService.nextNumber(docType, companyId);
+    }
+
+    @Override
+    public UUID initiateApproval(String documentType, UUID documentId,
+                                  String documentNumber, BigDecimal amount) {
+        var request = new InitiateApprovalRequest(
+                documentType, documentId, documentNumber, amount, currentUser.getUserId());
+        return approvalService.initiateApproval(request).id();
+    }
+
+    @Override
+    public BigDecimal getDirectPurchaseThreshold() {
+        return BigDecimal.valueOf(appSettingService.getDirectPurchaseThreshold());
     }
 }
