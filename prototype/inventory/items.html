@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Items &amp; Categories - R&amp;M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+.tab-bar{display:flex;gap:4px;border-bottom:2px solid #e2e8f0;margin-bottom:20px;}
+.tab-btn{padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:4px 4px 0 0;transition:all .15s;}
+.tab-btn.active{color:#B8732F;border-bottom-color:#B8732F;background:#fff8f4;}
+.tab-btn:not(.active):hover{color:#374151;background:#f8fafc;}
+.cat-tree{list-style:none;padding:0;margin:0;}
+.cat-item{padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:10px;font-size:13px;color:#374151;}
+.cat-item:hover{background:#fafafa;}
+.cat-item.parent{font-weight:600;color:#1e293b;}
+.cat-item.child{padding-left:36px;color:#64748b;}
+.cat-item .cat-count{display:inline-flex;align-items:center;padding:1px 8px;border-radius:9999px;font-size:11px;font-weight:600;background:#f1f5f9;color:#475569;margin-left:6px;}
+.cat-item .spacer{flex:1;}
+.tree-line{color:#94a3b8;font-family:monospace;margin-right:2px;}
+.filter-bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;}
+.filter-bar select,.filter-bar input{padding:7px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.filter-bar select:focus,.filter-bar input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+.filter-bar input{min-width:220px;}
+</style>
+</head>
+<body style="display:flex;min-height:100vh;">
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('items','../');</script>
+
+<main style="margin-left:240px;flex:1;">
+
+  <div class="topbar">
+    <div>
+      <h2 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Items &amp; Categories</h2>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Item master data</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-copper" onclick="openModal()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Item
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:24px;">
+
+    <!-- Summary cards -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+      <div class="card" style="padding:16px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Total Items</div>
+        <div style="font-size:26px;font-weight:700;color:#1e293b;">142</div>
+        <div style="font-size:12px;color:#10b981;margin-top:2px;">3 added this month</div>
+      </div>
+      <div class="card" style="padding:16px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Active Items</div>
+        <div style="font-size:26px;font-weight:700;color:#1e293b;">138</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">4 inactive</div>
+      </div>
+      <div class="card" style="padding:16px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Categories</div>
+        <div style="font-size:26px;font-weight:700;color:#1e293b;">6</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">2 sub-categories</div>
+      </div>
+      <div class="card" style="padding:16px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Low Stock Items</div>
+        <div style="font-size:26px;font-weight:700;color:#f59e0b;">7</div>
+        <div style="font-size:12px;color:#f59e0b;margin-top:2px;">Require reorder</div>
+      </div>
+    </div>
+
+    <div class="card">
+
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-items" onclick="switchTab('items')">Items</button>
+        <button class="tab-btn" id="tab-categories" onclick="switchTab('categories')">Categories</button>
+      </div>
+
+      <!-- ITEMS TAB -->
+      <div id="pane-items">
+        <div class="filter-bar">
+          <select id="filter-category" onchange="filterItems()">
+            <option value="">All Categories</option>
+            <option>Consumables</option>
+            <option>Tools</option>
+            <option>Fuel</option>
+            <option>Safety Gear</option>
+            <option>Spare Parts</option>
+            <option>Office Supplies</option>
+          </select>
+          <input type="text" id="filter-search" placeholder="Search items..." oninput="filterItems()">
+          <div style="flex:1;"></div>
+          <span style="font-size:12px;color:#94a3b8;" id="row-count">Showing 12 items</span>
+        </div>
+
+        <div style="max-height:500px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">
+          <table id="items-table">
+            <thead>
+              <tr>
+                <th>Item Code</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>UOM</th>
+                <th>Reorder Level</th>
+                <th>Avg Cost</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody">
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-001</span></td>
+                <td style="font-weight:500;">Portland Cement 50kg</td>
+                <td><span class="badge badge-orange">Consumables</span></td>
+                <td>Bags</td><td>50 bags</td>
+                <td style="font-weight:600;">LKR 1,250</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-002</span></td>
+                <td style="font-weight:500;">Diesel Fuel</td>
+                <td><span class="badge badge-amber">Fuel</span></td>
+                <td>Litres</td><td>500 L</td>
+                <td style="font-weight:600;">LKR 340</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-003</span></td>
+                <td style="font-weight:500;">Safety Helmet</td>
+                <td><span class="badge badge-red">Safety Gear</span></td>
+                <td>Pcs</td><td>20 pcs</td>
+                <td style="font-weight:600;">LKR 850</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-004</span></td>
+                <td style="font-weight:500;">Hydraulic Oil 20L</td>
+                <td><span class="badge badge-blue">Spare Parts</span></td>
+                <td>Cans</td><td>10 cans</td>
+                <td style="font-weight:600;">LKR 4,500</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-005</span></td>
+                <td style="font-weight:500;">Steel Rebar 12mm</td>
+                <td><span class="badge badge-orange">Consumables</span></td>
+                <td>Kg</td><td>200 kg</td>
+                <td style="font-weight:600;">LKR 285</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-006</span></td>
+                <td style="font-weight:500;">PPE Safety Vest</td>
+                <td><span class="badge badge-red">Safety Gear</span></td>
+                <td>Pcs</td><td>30 pcs</td>
+                <td style="font-weight:600;">LKR 450</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-007</span></td>
+                <td style="font-weight:500;">Drill Bits Set</td>
+                <td><span class="badge badge-purple">Tools</span></td>
+                <td>Set</td><td>5 sets</td>
+                <td style="font-weight:600;">LKR 12,000</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-008</span></td>
+                <td style="font-weight:500;">Blasting Cable 100m</td>
+                <td><span class="badge badge-orange">Consumables</span></td>
+                <td>Rolls</td><td>10 rolls</td>
+                <td style="font-weight:600;">LKR 8,500</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-009</span></td>
+                <td style="font-weight:500;">Engine Oil 5L</td>
+                <td><span class="badge badge-blue">Spare Parts</span></td>
+                <td>Cans</td><td>15 cans</td>
+                <td style="font-weight:600;">LKR 2,200</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-010</span></td>
+                <td style="font-weight:500;">Sand (Cubic Meter)</td>
+                <td><span class="badge badge-orange">Consumables</span></td>
+                <td>Cu.M</td><td>20 cu.m</td>
+                <td style="font-weight:600;">LKR 3,500</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-011</span></td>
+                <td style="font-weight:500;">Gravel 20mm</td>
+                <td><span class="badge badge-orange">Consumables</span></td>
+                <td>Cu.M</td><td>15 cu.m</td>
+                <td style="font-weight:600;">LKR 2,800</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:monospace;font-size:12px;color:#6d28d9;font-weight:600;">ITM-012</span></td>
+                <td style="font-weight:500;">Water Pump Gasket</td>
+                <td><span class="badge badge-blue">Spare Parts</span></td>
+                <td>Pcs</td><td>10 pcs</td>
+                <td style="font-weight:600;">LKR 1,800</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CATEGORIES TAB -->
+      <div id="pane-categories" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <p style="font-size:13px;color:#64748b;margin:0;">Manage item categories and sub-categories.</p>
+          <button class="btn btn-secondary btn-sm">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Category
+          </button>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+          <ul class="cat-tree">
+            <li class="cat-item parent">
+              <svg width="16" height="16" fill="none" stroke="#B8732F" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              Consumables <span class="cat-count">8 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item child">
+              <span class="tree-line">&#9500;&#9472;&#9472;</span>
+              Cement &amp; Aggregates <span class="cat-count">3 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item child">
+              <span class="tree-line">&#9492;&#9472;&#9472;</span>
+              Steel &amp; Metals <span class="cat-count">2 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item parent">
+              <svg width="16" height="16" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              Tools <span class="cat-count">2 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item parent">
+              <svg width="16" height="16" fill="none" stroke="#d97706" stroke-width="2" viewBox="0 0 24 24"><path d="M3 22V8l6-6 6 6v14M9 22v-8h6v8"/></svg>
+              Fuel <span class="cat-count">1 item</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item parent">
+              <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Safety Gear <span class="cat-count">2 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item parent">
+              <svg width="16" height="16" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+              Spare Parts <span class="cat-count">3 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+            <li class="cat-item parent" style="border-bottom:none;">
+              <svg width="16" height="16" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Office Supplies <span class="cat-count">0 items</span>
+              <span class="spacer"></span>
+              <button class="btn btn-secondary btn-sm">Edit</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="add-item-modal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <h3 style="margin:0;font-size:16px;font-weight:700;color:#1e293b;">Add New Item</h3>
+        <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Fill in item master details</p>
+      </div>
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div>
+        <label class="form-label">Item Code <span style="color:#ef4444;">*</span></label>
+        <input class="form-input" type="text" placeholder="e.g. ITM-013">
+      </div>
+      <div>
+        <label class="form-label">Item Name <span style="color:#ef4444;">*</span></label>
+        <input class="form-input" type="text" placeholder="Enter item name">
+      </div>
+      <div>
+        <label class="form-label">Category <span style="color:#ef4444;">*</span></label>
+        <select class="form-input">
+          <option value="">Select category...</option>
+          <option>Consumables</option>
+          <option>Tools</option>
+          <option>Fuel</option>
+          <option>Safety Gear</option>
+          <option>Spare Parts</option>
+          <option>Office Supplies</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Unit of Measure (UOM) <span style="color:#ef4444;">*</span></label>
+        <input class="form-input" type="text" placeholder="e.g. Bags, Litres, Pcs">
+      </div>
+      <div>
+        <label class="form-label">Reorder Level</label>
+        <input class="form-input" type="text" placeholder="e.g. 50 bags">
+      </div>
+      <div>
+        <label class="form-label">Standard Unit Cost (LKR)</label>
+        <input class="form-input" type="number" placeholder="0.00" min="0">
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" rows="2" placeholder="Optional description..." style="resize:vertical;"></textarea>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid #f1f5f9;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-copper">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Save Item
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.getElementById('pane-items').style.display = tab === 'items' ? '' : 'none';
+  document.getElementById('pane-categories').style.display = tab === 'categories' ? '' : 'none';
+  document.getElementById('tab-items').classList.toggle('active', tab === 'items');
+  document.getElementById('tab-categories').classList.toggle('active', tab === 'categories');
+}
+
+function openModal() {
+  document.getElementById('add-item-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('add-item-modal').classList.remove('open');
+}
+
+document.getElementById('add-item-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function filterItems() {
+  var cat = document.getElementById('filter-category').value.toLowerCase();
+  var q = document.getElementById('filter-search').value.toLowerCase();
+  var rows = document.querySelectorAll('#items-tbody tr');
+  var visible = 0;
+  rows.forEach(function(row) {
+    var cells = row.querySelectorAll('td');
+    var rowCat = cells[2] ? cells[2].textContent.toLowerCase() : '';
+    var rowText = row.textContent.toLowerCase();
+    var catMatch = !cat || rowCat.indexOf(cat) !== -1;
+    var qMatch = !q || rowText.indexOf(q) !== -1;
+    var show = catMatch && qMatch;
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('row-count').textContent = 'Showing ' + visible + ' item' + (visible !== 1 ? 's' : '');
+}
+</script>
+</body>
+</html>

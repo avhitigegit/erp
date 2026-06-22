@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Leave Management</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+    .badge-pending{background:#fef3c7;color:#92400e;}
+    .badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+    .badge-amber{background:#fef3c7;color:#92400e;}
+    .badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+    .badge-gray{background:#f1f5f9;color:#475569;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+    select.form-input{appearance:auto;}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+    .tab-bar{display:flex;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:20px;}
+    .tab-btn{padding:10px 22px;font-size:13px;font-weight:600;color:#64748b;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s;}
+    .tab-btn.active{color:#B8732F;border-bottom-color:#B8732F;}
+    .tab-pane{display:none;} .tab-pane.active{display:block;}
+    .filter-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;}
+    .filter-row .fg{display:flex;flex-direction:column;gap:4px;}
+    .filter-row .fg label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;}
+    .filter-row select{padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#374151;background:#fff;outline:none;}
+    .filter-row input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#374151;background:#fff;outline:none;width:160px;}
+    .tbl-wrap{max-height:400px;overflow-y:auto;border-radius:8px;border:1px solid #e2e8f0;}
+    .leave-bal-group{font-size:11px;color:#374151;}
+    .leave-bal-group span{display:inline-block;min-width:38px;text-align:center;}
+    .bal-header{font-size:10px;color:#64748b;font-weight:600;}
+  </style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('leave','../');</script>
+
+<div id="main-content" style="margin-left:240px;min-height:100vh;">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:#1e293b;">Leave</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:1px;">Leave requests and balances</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg width="15" height="15" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span style="font-size:12px;color:#94a3b8;">June 2026</span>
+    </div>
+  </div>
+
+  <div style="padding:24px 28px;">
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('requests',this)">Leave Requests</button>
+      <button class="tab-btn" onclick="switchTab('balances',this)">Leave Balances</button>
+    </div>
+
+    <!-- TAB 1: Leave Requests -->
+    <div id="tab-requests" class="tab-pane active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+          <div class="filter-row" style="margin-bottom:0;">
+            <div class="fg">
+              <label>Status</label>
+              <select id="filterStatus" onchange="filterTable()">
+                <option value="">All</option>
+                <option value="Pending Approval">Pending Approval</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Employee</label>
+              <input type="text" id="filterEmployee" placeholder="Search employee..." oninput="filterTable()"/>
+            </div>
+            <div class="fg">
+              <label>Leave Type</label>
+              <select id="filterType" onchange="filterTable()">
+                <option value="">All Types</option>
+                <option value="Annual Leave">Annual Leave</option>
+                <option value="Sick Leave">Sick Leave</option>
+                <option value="Casual Leave">Casual Leave</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-copper" onclick="openModal('applyModal')">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Apply for Leave
+          </button>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Request #</th>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leaveTableBody">
+              <tr data-status="Pending Approval" data-employee="K. Perera" data-type="Annual Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0012</td>
+                <td>K. Perera</td>
+                <td>Annual Leave</td>
+                <td>2026-06-20</td>
+                <td>2026-06-22</td>
+                <td>3</td>
+                <td>2026-06-13</td>
+                <td><span class="badge badge-amber">Pending Approval</span></td>
+                <td>
+                  <button class="btn btn-success btn-sm" onclick="updateStatus(this,'Approved')">Approve</button>
+                  <button class="btn btn-danger btn-sm" style="margin-left:4px;" onclick="updateStatus(this,'Rejected')">Reject</button>
+                </td>
+              </tr>
+              <tr data-status="Pending Approval" data-employee="S. Fernando" data-type="Sick Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0011</td>
+                <td>S. Fernando</td>
+                <td>Sick Leave</td>
+                <td>2026-06-15</td>
+                <td>2026-06-15</td>
+                <td>1</td>
+                <td>2026-06-14</td>
+                <td><span class="badge badge-amber">Pending Approval</span></td>
+                <td>
+                  <button class="btn btn-success btn-sm" onclick="updateStatus(this,'Approved')">Approve</button>
+                  <button class="btn btn-danger btn-sm" style="margin-left:4px;" onclick="updateStatus(this,'Rejected')">Reject</button>
+                </td>
+              </tr>
+              <tr data-status="Approved" data-employee="A. Perera" data-type="Annual Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0010</td>
+                <td>A. Perera</td>
+                <td>Annual Leave</td>
+                <td>2026-06-16</td>
+                <td>2026-06-17</td>
+                <td>2</td>
+                <td>2026-06-12</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-secondary btn-sm">View</button></td>
+              </tr>
+              <tr data-status="Approved" data-employee="R. Silva" data-type="Casual Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0009</td>
+                <td>R. Silva</td>
+                <td>Casual Leave</td>
+                <td>2026-06-10</td>
+                <td>2026-06-10</td>
+                <td>1</td>
+                <td>2026-06-09</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-secondary btn-sm">View</button></td>
+              </tr>
+              <tr data-status="Approved" data-employee="N. Wickramasinghe" data-type="Annual Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0008</td>
+                <td>N. Wickramasinghe</td>
+                <td>Annual Leave</td>
+                <td>2026-06-02</td>
+                <td>2026-06-04</td>
+                <td>3</td>
+                <td>2026-06-01</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-secondary btn-sm">View</button></td>
+              </tr>
+              <tr data-status="Approved" data-employee="T. Bandara" data-type="Sick Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0007</td>
+                <td>T. Bandara</td>
+                <td>Sick Leave</td>
+                <td>2026-05-28</td>
+                <td>2026-05-28</td>
+                <td>1</td>
+                <td>2026-05-27</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-secondary btn-sm">View</button></td>
+              </tr>
+              <tr data-status="Rejected" data-employee="M. Herath" data-type="Annual Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0006</td>
+                <td>M. Herath</td>
+                <td>Annual Leave</td>
+                <td>2026-05-20</td>
+                <td>2026-05-22</td>
+                <td>3</td>
+                <td>2026-05-18</td>
+                <td><span class="badge badge-red">Rejected</span></td>
+                <td><button class="btn btn-secondary btn-sm">View</button></td>
+              </tr>
+              <tr data-status="Approved" data-employee="C. Pathirana" data-type="Casual Leave">
+                <td style="font-weight:600;color:#1e293b;">LV-2026-0005</td>
+                <td>C. Pathirana</td>
+                <td>Casual Leave</td>
+                <td>2026-05-15</td>
+                <td>2026-05-15</td>
+                <td>1</td>
+                <td>2026-05-14</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-secondary btn-sm">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Leave Balances -->
+    <div id="tab-balances" class="tab-pane">
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2" style="vertical-align:bottom;">Employee</th>
+                <th colspan="3" style="text-align:center;border-left:1px solid #e2e8f0;">Annual Leave</th>
+                <th colspan="3" style="text-align:center;border-left:1px solid #e2e8f0;">Sick Leave</th>
+                <th colspan="3" style="text-align:center;border-left:1px solid #e2e8f0;">Casual Leave</th>
+              </tr>
+              <tr>
+                <th style="border-left:1px solid #e2e8f0;">Entitled</th><th>Used</th><th>Balance</th>
+                <th style="border-left:1px solid #e2e8f0;">Entitled</th><th>Used</th><th>Balance</th>
+                <th style="border-left:1px solid #e2e8f0;">Entitled</th><th>Used</th><th>Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600;">K. Perera</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>5</td><td><span class="badge badge-green">9</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>1</td><td><span class="badge badge-green">6</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>2</td><td><span class="badge badge-green">5</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">S. Fernando</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>7</td><td><span class="badge badge-green">7</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>2</td><td><span class="badge badge-green">5</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>3</td><td><span class="badge badge-green">4</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">A. Perera</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>9</td><td><span class="badge badge-amber">5</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>0</td><td><span class="badge badge-green">7</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>1</td><td><span class="badge badge-green">6</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">R. Silva</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>3</td><td><span class="badge badge-green">11</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>1</td><td><span class="badge badge-green">6</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>2</td><td><span class="badge badge-green">5</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">N. Wickramasinghe</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>6</td><td><span class="badge badge-green">8</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>3</td><td><span class="badge badge-green">4</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>1</td><td><span class="badge badge-green">6</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">T. Bandara</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>2</td><td><span class="badge badge-green">12</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>2</td><td><span class="badge badge-green">5</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>0</td><td><span class="badge badge-green">7</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">M. Herath</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>12</td><td><span class="badge badge-red">2</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>4</td><td><span class="badge badge-amber">3</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>2</td><td><span class="badge badge-green">5</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">C. Pathirana</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>4</td><td><span class="badge badge-green">10</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>0</td><td><span class="badge badge-green">7</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>3</td><td><span class="badge badge-green">4</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">D. Rathnayake</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>8</td><td><span class="badge badge-amber">6</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>1</td><td><span class="badge badge-green">6</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>4</td><td><span class="badge badge-amber">3</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">P. Jayawardena</td>
+                <td style="border-left:1px solid #f1f5f9;">14</td><td>11</td><td><span class="badge badge-red">3</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>5</td><td><span class="badge badge-amber">2</span></td>
+                <td style="border-left:1px solid #f1f5f9;">7</td><td>1</td><td><span class="badge badge-green">6</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY LEAVE MODAL -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h2 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Apply for Leave</h2>
+      <button onclick="closeModal('applyModal')" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:20px;line-height:1;">&times;</button>
+    </div>
+    <div style="display:grid;gap:14px;">
+      <div>
+        <label class="form-label">Employee</label>
+        <select class="form-input">
+          <option value="">-- Select Employee --</option>
+          <option>K. Perera</option>
+          <option>S. Fernando</option>
+          <option>A. Perera</option>
+          <option>R. Silva</option>
+          <option>N. Wickramasinghe</option>
+          <option>T. Bandara</option>
+          <option>M. Herath</option>
+          <option>C. Pathirana</option>
+          <option>D. Rathnayake</option>
+          <option>P. Jayawardena</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Leave Type</label>
+        <select class="form-input">
+          <option value="">-- Select Type --</option>
+          <option>Annual Leave</option>
+          <option>Sick Leave</option>
+          <option>Casual Leave</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label class="form-label">From Date</label>
+          <input type="date" class="form-input" value="2026-06-15"/>
+        </div>
+        <div>
+          <label class="form-label">To Date</label>
+          <input type="date" class="form-input" value="2026-06-15"/>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Reason</label>
+        <textarea class="form-input" rows="3" placeholder="Enter reason for leave..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+      <button class="btn btn-secondary" onclick="closeModal('applyModal')">Cancel</button>
+      <button class="btn btn-copper" onclick="submitLeave()">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.querySelectorAll('.modal-overlay').forEach(function(el) {
+    el.addEventListener('click', function(e) {
+      if (e.target === el) el.classList.remove('open');
+    });
+  });
+
+  function updateStatus(btn, newStatus) {
+    var row = btn.closest('tr');
+    var badgeCell = row.querySelector('td:nth-child(8)');
+    var actionCell = row.querySelector('td:nth-child(9)');
+    row.dataset.status = newStatus;
+
+    if (newStatus === 'Approved') {
+      badgeCell.innerHTML = '<span class="badge badge-green">Approved</span>';
+    } else {
+      badgeCell.innerHTML = '<span class="badge badge-red">Rejected</span>';
+    }
+    actionCell.innerHTML = '<button class="btn btn-secondary btn-sm">View</button>';
+  }
+
+  function filterTable() {
+    var status = document.getElementById('filterStatus').value.toLowerCase();
+    var employee = document.getElementById('filterEmployee').value.toLowerCase();
+    var type = document.getElementById('filterType').value.toLowerCase();
+    var rows = document.querySelectorAll('#leaveTableBody tr');
+    rows.forEach(function(row) {
+      var rowStatus = (row.dataset.status || '').toLowerCase();
+      var rowEmployee = (row.dataset.employee || '').toLowerCase();
+      var rowType = (row.dataset.type || '').toLowerCase();
+      var show = (!status || rowStatus.includes(status)) &&
+                 (!employee || rowEmployee.includes(employee)) &&
+                 (!type || rowType.includes(type));
+      row.style.display = show ? '' : 'none';
+    });
+  }
+
+  function submitLeave() {
+    closeModal('applyModal');
+    alert('Leave request submitted successfully.');
+  }
+</script>
+</body>
+</html>

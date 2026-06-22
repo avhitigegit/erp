@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purchase Orders | R&amp;M ERP</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+    .badge-draft{background:#f1f5f9;color:#475569;}
+    .badge-blue{background:#dbeafe;color:#1e40af;}
+    .badge-amber{background:#fef3c7;color:#92400e;}
+    .badge-green{background:#d1fae5;color:#065f46;}
+    .badge-red{background:#fee2e2;color:#991b1b;}
+    .badge-gray{background:#f1f5f9;color:#475569;}
+    .badge-purple{background:#ede9fe;color:#6d28d9;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+    select.form-input{appearance:auto;}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:28px;width:760px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18);}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+    thead th{position:sticky;top:0;z-index:1;}
+    .view-btn{font-size:12px;color:#B8732F;font-weight:600;text-decoration:none;border:1px solid #B8732F;padding:3px 12px;border-radius:5px;transition:background .15s,color .15s;display:inline-block;cursor:pointer;background:none;}
+    .view-btn:hover{background:#B8732F;color:#fff;}
+    .line-table th{background:#f8fafc;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid #e2e8f0;}
+    .line-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9;}
+    .line-table input,.line-table select{width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;color:#1e293b;background:#fff;outline:none;}
+    .line-table input:focus,.line-table select:focus{border-color:#B8732F;}
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div id="sidebar-container"></div>
+  <script src="../sidebar.js"></script>
+  <script>initSidebar('purchase-orders','../');</script>
+
+  <!-- Main Content -->
+  <div id="main-content" style="margin-left:240px;min-height:100vh;display:flex;flex-direction:column;">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <h1 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Purchase Orders</h1>
+        <p style="font-size:12px;color:#94a3b8;margin:0;">Issued purchase orders</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-copper" onclick="openModal()">
+          <svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Direct Purchase
+        </button>
+      </div>
+    </div>
+
+    <!-- Page Body -->
+    <div style="padding:24px 28px 40px;">
+
+      <!-- Filter Bar -->
+      <div class="card" style="margin-bottom:20px;padding:14px 18px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:12px;font-weight:600;color:#64748b;white-space:nowrap;">Supplier</label>
+            <select id="supplierFilter" class="form-input" style="width:210px;" onchange="filterTable()">
+              <option value="">All Suppliers</option>
+              <option value="Lanka Construction Supplies">Lanka Construction Supplies</option>
+              <option value="SL Fuel Distributors">SL Fuel Distributors</option>
+              <option value="Pioneer Equipment Co.">Pioneer Equipment Co.</option>
+              <option value="Mineral Tech Pvt Ltd">Mineral Tech Pvt Ltd</option>
+              <option value="Akbar Traders">Akbar Traders</option>
+              <option value="Ceylon Hardware">Ceylon Hardware</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:12px;font-weight:600;color:#64748b;">Status</label>
+            <select id="statusFilter" class="form-input" style="width:180px;" onchange="filterTable()">
+              <option value="">All Statuses</option>
+              <option value="Draft">Draft</option>
+              <option value="Issued">Issued</option>
+              <option value="Partially Received">Partially Received</option>
+              <option value="Received">Received</option>
+              <option value="Cancelled">Cancelled</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="filterTable()">Filter</button>
+            <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card" style="padding:0;">
+        <div style="padding:14px 18px 10px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+          <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0;">
+            Purchase Orders
+            <span id="recordCount" style="background:#f1f5f9;color:#64748b;font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;margin-left:8px;">8 records</span>
+          </h3>
+        </div>
+        <div style="max-height:500px;overflow-y:auto;overflow-x:auto;">
+          <table id="poTable">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th>Expected Delivery</th>
+                <th>Total</th>
+                <th>Payment Type</th>
+                <th>Status</th>
+                <th style="text-align:center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="poTableBody">
+
+              <tr data-status="Issued" data-supplier="Lanka Construction Supplies">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0015</td>
+                <td>2026-06-12</td>
+                <td>Lanka Construction Supplies</td>
+                <td>2026-06-20</td>
+                <td style="font-weight:600;">LKR 186,200</td>
+                <td><span class="badge badge-purple">Credit</span></td>
+                <td><span class="badge badge-blue">Issued</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0015')">View</button></td>
+              </tr>
+
+              <tr data-status="Closed" data-supplier="SL Fuel Distributors">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0014</td>
+                <td>2026-06-10</td>
+                <td>SL Fuel Distributors</td>
+                <td>2026-06-14</td>
+                <td style="font-weight:600;">LKR 35,000</td>
+                <td><span class="badge badge-amber">Cash</span></td>
+                <td><span class="badge badge-green">Closed</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0014')">View</button></td>
+              </tr>
+
+              <tr data-status="Partially Received" data-supplier="Pioneer Equipment Co.">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0013</td>
+                <td>2026-06-08</td>
+                <td>Pioneer Equipment Co.</td>
+                <td>2026-06-25</td>
+                <td style="font-weight:600;">LKR 122,000</td>
+                <td><span class="badge badge-purple">Credit</span></td>
+                <td><span class="badge badge-amber">Partially Received</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0013')">View</button></td>
+              </tr>
+
+              <tr data-status="Received" data-supplier="Mineral Tech Pvt Ltd">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0012</td>
+                <td>2026-06-05</td>
+                <td>Mineral Tech Pvt Ltd</td>
+                <td>2026-06-15</td>
+                <td style="font-weight:600;">LKR 88,500</td>
+                <td><span class="badge badge-purple">Credit</span></td>
+                <td><span class="badge badge-green">Received</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0012')">View</button></td>
+              </tr>
+
+              <tr data-status="Closed" data-supplier="Akbar Traders">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0011</td>
+                <td>2026-05-30</td>
+                <td>Akbar Traders</td>
+                <td>2026-06-08</td>
+                <td style="font-weight:600;">LKR 45,200</td>
+                <td><span class="badge badge-amber">Cash</span></td>
+                <td><span class="badge badge-green">Closed</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0011')">View</button></td>
+              </tr>
+
+              <tr data-status="Received" data-supplier="Ceylon Hardware">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0010</td>
+                <td>2026-05-28</td>
+                <td>Ceylon Hardware</td>
+                <td>2026-06-10</td>
+                <td style="font-weight:600;">LKR 67,800</td>
+                <td><span class="badge badge-purple">Credit</span></td>
+                <td><span class="badge badge-green">Received</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0010')">View</button></td>
+              </tr>
+
+              <tr data-status="Closed" data-supplier="Lanka Construction Supplies">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0009</td>
+                <td>2026-05-20</td>
+                <td>Lanka Construction Supplies</td>
+                <td>2026-06-01</td>
+                <td style="font-weight:600;">LKR 156,000</td>
+                <td><span class="badge badge-purple">Credit</span></td>
+                <td><span class="badge badge-green">Closed</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0009')">View</button></td>
+              </tr>
+
+              <tr data-status="Closed" data-supplier="SL Fuel Distributors">
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;font-size:12.5px;">PO-2026-0008</td>
+                <td>2026-05-15</td>
+                <td>SL Fuel Distributors</td>
+                <td>2026-05-18</td>
+                <td style="font-weight:600;">LKR 28,000</td>
+                <td><span class="badge badge-amber">Cash</span></td>
+                <td><span class="badge badge-green">Closed</span></td>
+                <td style="text-align:center;"><button class="view-btn" onclick="viewPO('PO-2026-0008')">View</button></td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+        <!-- Table Footer -->
+        <div style="padding:10px 18px;border-top:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+          <span id="rowCount" style="font-size:12px;color:#64748b;">Showing 8 of 8 purchase orders</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NEW DIRECT PURCHASE MODAL -->
+  <div class="modal-overlay" id="newPoModal">
+    <div class="modal">
+
+      <!-- Modal Header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
+        <div>
+          <h3 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">New Direct Purchase</h3>
+          <p style="font-size:12px;color:#94a3b8;margin:2px 0 0;">Create a purchase order without a requisition</p>
+        </div>
+        <button onclick="closeModal()" style="width:32px;height:32px;background:#f1f5f9;border:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px;font-weight:300;">&times;</button>
+      </div>
+
+      <!-- Row 1: Supplier + Payment Type -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <label class="form-label">Supplier <span style="color:#ef4444;">*</span></label>
+          <select class="form-input" style="cursor:pointer;">
+            <option value="">-- Select Supplier --</option>
+            <option>Lanka Construction Supplies</option>
+            <option>SL Fuel Distributors</option>
+            <option>Pioneer Equipment Co.</option>
+            <option>Mineral Tech Pvt Ltd</option>
+            <option>Akbar Traders</option>
+            <option>Ceylon Hardware</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Payment Type <span style="color:#ef4444;">*</span></label>
+          <select class="form-input" id="paymentType" style="cursor:pointer;" onchange="toggleCreditDays()">
+            <option value="">-- Select --</option>
+            <option value="cash">Cash</option>
+            <option value="credit">Credit</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 2: Order Date + Expected Delivery + Credit Days -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <label class="form-label">Order Date <span style="color:#ef4444;">*</span></label>
+          <input type="date" class="form-input" value="2026-06-15" />
+        </div>
+        <div>
+          <label class="form-label">Expected Delivery <span style="color:#ef4444;">*</span></label>
+          <input type="date" class="form-input" />
+        </div>
+        <div id="creditDaysField" style="visibility:hidden;">
+          <label class="form-label">Credit Days</label>
+          <input type="number" class="form-input" placeholder="e.g. 30" min="0" />
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Notes / Remarks</label>
+        <textarea class="form-input" rows="2" style="resize:vertical;" placeholder="Optional notes for this purchase order..."></textarea>
+      </div>
+
+      <!-- Line Items -->
+      <div style="margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h4 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;">Line Items</h4>
+          <button onclick="addLineRow()" class="btn btn-copper btn-sm">
+            <svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Row
+          </button>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+          <div style="overflow-x:auto;max-height:240px;overflow-y:auto;">
+            <table class="line-table" style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="width:32px;">#</th>
+                  <th>Item / Description</th>
+                  <th style="width:90px;">Unit</th>
+                  <th style="width:80px;">Qty</th>
+                  <th style="width:120px;">Unit Price (LKR)</th>
+                  <th style="width:120px;">Total (LKR)</th>
+                  <th style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="lineItemsBody">
+                <tr>
+                  <td style="text-align:center;color:#94a3b8;font-size:11px;">1</td>
+                  <td><input type="text" placeholder="e.g. Cement 50kg bags" /></td>
+                  <td>
+                    <select>
+                      <option>Bags</option><option>Kg</option><option>Litres</option>
+                      <option>Units</option><option>Meters</option><option>Sets</option><option>Rolls</option>
+                    </select>
+                  </td>
+                  <td><input type="number" min="1" placeholder="0" oninput="calcRow(this)" /></td>
+                  <td><input type="number" min="0" placeholder="0.00" oninput="calcRow(this)" /></td>
+                  <td><input type="number" readonly style="background:#f8fafc;color:#6b7280;" placeholder="0.00" /></td>
+                  <td style="text-align:center;"><button onclick="removeRow(this)" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:16px;line-height:1;">&times;</button></td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;color:#94a3b8;font-size:11px;">2</td>
+                  <td><input type="text" placeholder="e.g. Steel rods 10mm" /></td>
+                  <td>
+                    <select>
+                      <option>Bags</option><option>Kg</option><option>Litres</option>
+                      <option>Units</option><option>Meters</option><option>Sets</option><option>Rolls</option>
+                    </select>
+                  </td>
+                  <td><input type="number" min="1" placeholder="0" oninput="calcRow(this)" /></td>
+                  <td><input type="number" min="0" placeholder="0.00" oninput="calcRow(this)" /></td>
+                  <td><input type="number" readonly style="background:#f8fafc;color:#6b7280;" placeholder="0.00" /></td>
+                  <td style="text-align:center;"><button onclick="removeRow(this)" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:16px;line-height:1;">&times;</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Subtotal -->
+          <div style="background:#f8fafc;padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:flex-end;gap:20px;">
+            <span style="font-size:12px;color:#64748b;font-weight:500;">Subtotal:</span>
+            <span id="modalSubtotal" style="font-size:13px;font-weight:700;color:#1e293b;min-width:100px;text-align:right;">LKR 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid #f1f5f9;">
+        <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-copper">
+          <svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          Create PO
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Modal
+    function openModal() {
+      document.getElementById('newPoModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('newPoModal').classList.remove('open');
+    }
+    document.getElementById('newPoModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // Credit days visibility
+    function toggleCreditDays() {
+      var pt = document.getElementById('paymentType').value;
+      document.getElementById('creditDaysField').style.visibility = (pt === 'credit') ? 'visible' : 'hidden';
+    }
+    toggleCreditDays();
+
+    // Line items
+    var lineRowCount = 2;
+
+    function addLineRow() {
+      lineRowCount++;
+      var tbody = document.getElementById('lineItemsBody');
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td style="text-align:center;color:#94a3b8;font-size:11px;">' + lineRowCount + '</td>'
+        + '<td><input type="text" placeholder="Item description" style="width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;" /></td>'
+        + '<td><select style="width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;"><option>Bags</option><option>Kg</option><option>Litres</option><option>Units</option><option>Meters</option><option>Sets</option><option>Rolls</option></select></td>'
+        + '<td><input type="number" min="1" placeholder="0" oninput="calcRow(this)" style="width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;" /></td>'
+        + '<td><input type="number" min="0" placeholder="0.00" oninput="calcRow(this)" style="width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;" /></td>'
+        + '<td><input type="number" readonly style="width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;background:#f8fafc;color:#6b7280;" placeholder="0.00" /></td>'
+        + '<td style="text-align:center;"><button onclick="removeRow(this)" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:16px;line-height:1;">&times;</button></td>';
+      tbody.appendChild(tr);
+      renumberRows();
+    }
+
+    function removeRow(btn) {
+      var tbody = document.getElementById('lineItemsBody');
+      if (tbody.rows.length <= 1) return;
+      btn.closest('tr').remove();
+      renumberRows();
+      updateSubtotal();
+    }
+
+    function renumberRows() {
+      var rows = document.getElementById('lineItemsBody').rows;
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].cells[0].textContent = i + 1;
+      }
+    }
+
+    function calcRow(input) {
+      var tr = input.closest('tr');
+      var qty   = parseFloat(tr.cells[3].querySelector('input').value) || 0;
+      var price = parseFloat(tr.cells[4].querySelector('input').value) || 0;
+      tr.cells[5].querySelector('input').value = (qty * price).toFixed(2);
+      updateSubtotal();
+    }
+
+    function updateSubtotal() {
+      var rows = document.getElementById('lineItemsBody').rows;
+      var total = 0;
+      for (var i = 0; i < rows.length; i++) {
+        total += parseFloat(rows[i].cells[5].querySelector('input').value) || 0;
+      }
+      document.getElementById('modalSubtotal').textContent =
+        'LKR ' + total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    // Table filter
+    function filterTable() {
+      var supplierVal = document.getElementById('supplierFilter').value;
+      var statusVal   = document.getElementById('statusFilter').value;
+      var rows        = document.querySelectorAll('#poTableBody tr');
+      var visible     = 0;
+      var total       = rows.length;
+
+      rows.forEach(function(row) {
+        var rowSupplier = row.getAttribute('data-supplier');
+        var rowStatus   = row.getAttribute('data-status');
+
+        var matchSupplier = !supplierVal || rowSupplier === supplierVal;
+        var matchStatus   = !statusVal   || rowStatus === statusVal;
+
+        if (matchSupplier && matchStatus) {
+          row.style.display = '';
+          visible++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      document.getElementById('rowCount').textContent = 'Showing ' + visible + ' of ' + total + ' purchase orders';
+      document.getElementById('recordCount').textContent = visible + ' records';
+    }
+
+    function clearFilters() {
+      document.getElementById('supplierFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      filterTable();
+    }
+
+    function viewPO(poNum) {
+      alert('View details for ' + poNum + '\n(Detail page not yet implemented)');
+    }
+  </script>
+</body>
+</html>

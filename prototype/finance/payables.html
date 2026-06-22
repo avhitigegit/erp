@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accounts Payable - R&amp;M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+tr.row-overdue td{background:#fff1f2;}
+tr.row-overdue:hover td{background:#ffe4e6;}
+tr.row-paid td{color:#9ca3af;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+textarea.form-input{resize:vertical;min-height:60px;font-family:inherit;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR (shared) -->
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('payables','../');</script>
+
+<!-- MAIN -->
+<div id="main-content" style="margin-left:240px;min-height:100vh;">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <h2 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Accounts Payable</h2>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Supplier invoices and payment tracking</p>
+    </div>
+    <div>
+      <button class="btn btn-copper" onclick="openModal()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Record Payment
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:24px 28px 40px;">
+
+    <!-- AGEING SUMMARY -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+      <div class="card" style="border-left:4px solid #3b82f6;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Current (0&ndash;30 days)</div>
+        <div style="font-size:22px;font-weight:700;color:#1e293b;margin:6px 0;">LKR 403,200</div>
+        <div style="font-size:12px;color:#64748b;">Due within 30 days</div>
+      </div>
+      <div class="card" style="border-left:4px solid #f59e0b;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">30 Days (31&ndash;60 days)</div>
+        <div style="font-size:22px;font-weight:700;color:#1e293b;margin:6px 0;">LKR 187,500</div>
+        <div style="font-size:12px;color:#64748b;">31&ndash;60 days overdue</div>
+      </div>
+      <div class="card" style="border-left:4px solid #f97316;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">60 Days (61&ndash;90 days)</div>
+        <div style="font-size:22px;font-weight:700;color:#1e293b;margin:6px 0;">LKR 95,200</div>
+        <div style="font-size:12px;color:#64748b;">61&ndash;90 days overdue</div>
+      </div>
+      <div class="card" style="border-left:4px solid #ef4444;background:#fff1f2;">
+        <div style="font-size:11px;color:#ef4444;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">90+ Days</div>
+        <div style="font-size:22px;font-weight:700;color:#ef4444;margin:6px 0;">LKR 44,800</div>
+        <div style="font-size:12px;color:#ef4444;">Critical &mdash; action required</div>
+      </div>
+    </div>
+
+    <!-- PAYABLES TABLE CARD -->
+    <div class="card">
+      <!-- Filter bar -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <div style="font-size:15px;font-weight:700;color:#1e293b;flex:1;min-width:150px;">Payables Register</div>
+        <select id="filterSupplier" class="form-input" style="width:auto;min-width:180px;" onchange="filterTable()">
+          <option value="">All Suppliers</option>
+          <option>Lanka Construction Supplies</option>
+          <option>Mineral Tech Pvt Ltd</option>
+          <option>SL Fuel Distributors</option>
+          <option>Pioneer Equipment Co.</option>
+          <option>Akbar Traders</option>
+          <option>Ceylon Hardware</option>
+        </select>
+        <select id="filterAge" class="form-input" style="width:auto;min-width:140px;" onchange="filterTable()">
+          <option value="">All Ages</option>
+          <option value="current">Current</option>
+          <option value="30d">30 Days</option>
+          <option value="60d">60 Days</option>
+          <option value="90+">90+ Days</option>
+        </select>
+        <select id="filterStatus" class="form-input" style="width:auto;min-width:130px;" onchange="filterTable()">
+          <option value="">All Statuses</option>
+          <option value="Due Soon">Due Soon</option>
+          <option value="Overdue">Overdue</option>
+          <option value="Open">Open</option>
+          <option value="Partial">Partial</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+
+      <!-- Scrollable table -->
+      <div style="max-height:500px;overflow-y:auto;">
+        <table id="payablesTable">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Invoice Ref</th>
+              <th>Invoice Date</th>
+              <th>Due Date</th>
+              <th>Amount</th>
+              <th>Paid</th>
+              <th>Outstanding</th>
+              <th>Age</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="payablesBody">
+            <!-- Row 1 — Due Soon -->
+            <tr data-supplier="Lanka Construction Supplies" data-age="current" data-status="Due Soon">
+              <td style="font-weight:600;">Lanka Construction Supplies</td>
+              <td style="color:#64748b;font-size:12px;">INV-LCS-0234</td>
+              <td>2026-05-20</td>
+              <td>2026-06-19</td>
+              <td style="font-weight:600;">LKR 328,400</td>
+              <td>LKR 0</td>
+              <td style="font-weight:600;">LKR 328,400</td>
+              <td>26d</td>
+              <td><span class="badge badge-amber">Due Soon</span></td>
+            </tr>
+            <!-- Row 2 — Overdue 28d -->
+            <tr class="row-overdue" data-supplier="Mineral Tech Pvt Ltd" data-age="30d" data-status="Overdue">
+              <td style="font-weight:600;">Mineral Tech Pvt Ltd</td>
+              <td style="color:#64748b;font-size:12px;">INV-MT-0156</td>
+              <td>2026-04-18</td>
+              <td>2026-05-18</td>
+              <td style="font-weight:600;">LKR 187,500</td>
+              <td>LKR 0</td>
+              <td style="font-weight:600;color:#ef4444;">LKR 187,500</td>
+              <td style="color:#ef4444;font-weight:600;">28d overdue</td>
+              <td><span class="badge badge-red">Overdue</span></td>
+            </tr>
+            <!-- Row 3 — Overdue 6d -->
+            <tr class="row-overdue" data-supplier="SL Fuel Distributors" data-age="60d" data-status="Overdue">
+              <td style="font-weight:600;">SL Fuel Distributors</td>
+              <td style="color:#64748b;font-size:12px;">INV-SLFD-0089</td>
+              <td>2026-05-10</td>
+              <td>2026-06-09</td>
+              <td style="font-weight:600;">LKR 95,200</td>
+              <td>LKR 0</td>
+              <td style="font-weight:600;color:#ef4444;">LKR 95,200</td>
+              <td style="color:#ef4444;font-weight:600;">6d overdue</td>
+              <td><span class="badge badge-red">Overdue</span></td>
+            </tr>
+            <!-- Row 4 — Partial, Current -->
+            <tr data-supplier="Pioneer Equipment Co." data-age="current" data-status="Partial">
+              <td style="font-weight:600;">Pioneer Equipment Co.</td>
+              <td style="color:#64748b;font-size:12px;">INV-PEC-0312</td>
+              <td>2026-06-01</td>
+              <td>2026-07-01</td>
+              <td style="font-weight:600;">LKR 244,000</td>
+              <td>LKR 100,000</td>
+              <td style="font-weight:600;">LKR 144,000</td>
+              <td>Current</td>
+              <td><span class="badge badge-blue">Partial</span></td>
+            </tr>
+            <!-- Row 5 — Open, Current -->
+            <tr data-supplier="Akbar Traders" data-age="current" data-status="Open">
+              <td style="font-weight:600;">Akbar Traders</td>
+              <td style="color:#64748b;font-size:12px;">INV-AT-0078</td>
+              <td>2026-06-05</td>
+              <td>2026-07-05</td>
+              <td style="font-weight:600;">LKR 62,750</td>
+              <td>LKR 0</td>
+              <td style="font-weight:600;">LKR 62,750</td>
+              <td>Current</td>
+              <td><span class="badge badge-green">Open</span></td>
+            </tr>
+            <!-- Row 6 — Overdue 62d -->
+            <tr class="row-overdue" data-supplier="Ceylon Hardware" data-age="90+" data-status="Overdue">
+              <td style="font-weight:600;">Ceylon Hardware</td>
+              <td style="color:#64748b;font-size:12px;">INV-CH-0041</td>
+              <td>2026-03-15</td>
+              <td>2026-04-14</td>
+              <td style="font-weight:600;">LKR 44,800</td>
+              <td>LKR 0</td>
+              <td style="font-weight:600;color:#ef4444;">LKR 44,800</td>
+              <td style="color:#ef4444;font-weight:600;">62d overdue</td>
+              <td><span class="badge badge-red">Overdue</span></td>
+            </tr>
+            <!-- Row 7 — Paid -->
+            <tr class="row-paid" data-supplier="Lanka Construction Supplies" data-age="current" data-status="Paid">
+              <td>Lanka Construction Supplies</td>
+              <td style="font-size:12px;">INV-LCS-0221</td>
+              <td>2026-06-10</td>
+              <td>2026-07-10</td>
+              <td>LKR 156,000</td>
+              <td>LKR 156,000</td>
+              <td>LKR 0</td>
+              <td>Current</td>
+              <td><span class="badge badge-gray">Paid</span></td>
+            </tr>
+            <!-- Row 8 — Paid -->
+            <tr class="row-paid" data-supplier="Mineral Tech Pvt Ltd" data-age="current" data-status="Paid">
+              <td>Mineral Tech Pvt Ltd</td>
+              <td style="font-size:12px;">INV-MT-0144</td>
+              <td>2026-05-20</td>
+              <td>2026-06-19</td>
+              <td>LKR 88,500</td>
+              <td>LKR 88,500</td>
+              <td>LKR 0</td>
+              <td>&mdash;</td>
+              <td><span class="badge badge-gray">Paid</span></td>
+            </tr>
+            <!-- Row 9 — Paid -->
+            <tr class="row-paid" data-supplier="SL Fuel Distributors" data-age="current" data-status="Paid">
+              <td>SL Fuel Distributors</td>
+              <td style="font-size:12px;">INV-SLFD-0076</td>
+              <td>2026-05-01</td>
+              <td>2026-05-31</td>
+              <td>LKR 35,000</td>
+              <td>LKR 35,000</td>
+              <td>LKR 0</td>
+              <td>&mdash;</td>
+              <td><span class="badge badge-gray">Paid</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px;font-size:12px;color:#94a3b8;" id="rowCount">Showing 9 of 9 invoices</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RECORD PAYMENT MODAL -->
+<div id="modal-overlay" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #e2e8f0;">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#1e293b;">Record Payment</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Record a payment against supplier invoice(s)</div>
+      </div>
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;padding:4px;color:#94a3b8;font-size:22px;line-height:1;">&times;</button>
+    </div>
+
+    <form id="payment-form" onsubmit="submitPayment(event)">
+      <!-- Supplier -->
+      <div style="margin-bottom:14px;">
+        <label class="form-label" for="m-supplier">Supplier</label>
+        <select id="m-supplier" class="form-input" onchange="populateInvoices()" required>
+          <option value="">— Select Supplier —</option>
+          <option>Lanka Construction Supplies</option>
+          <option>Mineral Tech Pvt Ltd</option>
+          <option>SL Fuel Distributors</option>
+          <option>Pioneer Equipment Co.</option>
+          <option>Akbar Traders</option>
+          <option>Ceylon Hardware</option>
+        </select>
+      </div>
+
+      <!-- Invoices multi-checkbox -->
+      <div style="margin-bottom:14px;">
+        <label class="form-label">Invoice(s)</label>
+        <div id="m-invoices-container" style="border:1px solid #e2e8f0;border-radius:7px;padding:10px 14px;background:#f8fafc;min-height:44px;font-size:13px;color:#94a3b8;">
+          Select a supplier to see invoices
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div>
+          <label class="form-label" for="m-date">Payment Date</label>
+          <input type="date" id="m-date" class="form-input" value="2026-06-15" required>
+        </div>
+        <div>
+          <label class="form-label" for="m-method">Payment Method</label>
+          <select id="m-method" class="form-input" onchange="toggleBankField()" required>
+            <option value="Cash">Cash</option>
+            <option value="Bank Transfer" selected>Bank Transfer</option>
+            <option value="Cheque">Cheque</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bank Account (shown for Bank Transfer / Cheque) -->
+      <div id="bank-account-row" style="margin-bottom:14px;">
+        <label class="form-label" for="m-bank">Bank Account</label>
+        <select id="m-bank" class="form-input">
+          <option value="">— Select Bank Account —</option>
+          <option>BOC Current Account — 0012-3456-7890</option>
+          <option>Sampath Business Account — 1099-8877-6655</option>
+          <option>HNB Operating Account — 2233-4455-6677</option>
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div>
+          <label class="form-label" for="m-amount">Amount (LKR)</label>
+          <input type="number" id="m-amount" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
+        </div>
+        <div>
+          <label class="form-label" for="m-ref">Reference No.</label>
+          <input type="text" id="m-ref" class="form-input" placeholder="e.g. TXN-00123">
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <label class="form-label" for="m-notes">Notes</label>
+        <textarea id="m-notes" class="form-input" placeholder="Optional remarks..."></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-copper">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          Record Payment
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ── Table Filtering ──────────────────────────────────────────────────────────
+function filterTable() {
+  var supplier = document.getElementById('filterSupplier').value.toLowerCase();
+  var age      = document.getElementById('filterAge').value.toLowerCase();
+  var status   = document.getElementById('filterStatus').value.toLowerCase();
+  var rows     = document.querySelectorAll('#payablesBody tr');
+  var visible  = 0;
+
+  rows.forEach(function(row) {
+    var rSupplier = (row.dataset.supplier || '').toLowerCase();
+    var rAge      = (row.dataset.age      || '').toLowerCase();
+    var rStatus   = (row.dataset.status   || '').toLowerCase();
+
+    var matchSupplier = !supplier || rSupplier.includes(supplier);
+    var matchAge      = !age      || rAge === age;
+    var matchStatus   = !status   || rStatus === status;
+
+    if (matchSupplier && matchAge && matchStatus) {
+      row.style.display = '';
+      visible++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  document.getElementById('rowCount').textContent =
+    'Showing ' + visible + ' of ' + rows.length + ' invoices';
+}
+
+// ── Modal ────────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+// ── Invoice checkbox population ───────────────────────────────────────────────
+var supplierInvoices = {
+  'Lanka Construction Supplies': [
+    { ref: 'INV-LCS-0234', label: 'INV-LCS-0234 — LKR 328,400 (Due Soon)', amount: 328400 }
+  ],
+  'Mineral Tech Pvt Ltd': [
+    { ref: 'INV-MT-0156', label: 'INV-MT-0156 — LKR 187,500 (Overdue)', amount: 187500 }
+  ],
+  'SL Fuel Distributors': [
+    { ref: 'INV-SLFD-0089', label: 'INV-SLFD-0089 — LKR 95,200 (Overdue)', amount: 95200 }
+  ],
+  'Pioneer Equipment Co.': [
+    { ref: 'INV-PEC-0312', label: 'INV-PEC-0312 — LKR 144,000 outstanding (Partial)', amount: 144000 }
+  ],
+  'Akbar Traders': [
+    { ref: 'INV-AT-0078', label: 'INV-AT-0078 — LKR 62,750 (Open)', amount: 62750 }
+  ],
+  'Ceylon Hardware': [
+    { ref: 'INV-CH-0041', label: 'INV-CH-0041 — LKR 44,800 (Overdue)', amount: 44800 }
+  ]
+};
+
+function populateInvoices() {
+  var supplier  = document.getElementById('m-supplier').value;
+  var container = document.getElementById('m-invoices-container');
+
+  if (!supplier || !supplierInvoices[supplier]) {
+    container.innerHTML = '<span style="color:#94a3b8;font-size:13px;">Select a supplier to see invoices</span>';
+    return;
+  }
+
+  var html = '';
+  supplierInvoices[supplier].forEach(function(inv) {
+    html += '<label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;font-size:13px;color:#374151;">'
+      + '<input type="checkbox" name="inv-check" value="' + inv.ref + '" data-amount="' + inv.amount + '" '
+      + 'style="accent-color:#B8732F;width:14px;height:14px;" onchange="updateAmountFromChecked()">'
+      + inv.label + '</label>';
+  });
+  container.innerHTML = html;
+}
+
+function updateAmountFromChecked() {
+  var checked = document.querySelectorAll('input[name="inv-check"]:checked');
+  var total = 0;
+  checked.forEach(function(cb) { total += parseFloat(cb.dataset.amount) || 0; });
+  if (total > 0) document.getElementById('m-amount').value = total;
+  else document.getElementById('m-amount').value = '';
+}
+
+// ── Bank account field toggle ────────────────────────────────────────────────
+function toggleBankField() {
+  var method = document.getElementById('m-method').value;
+  var row    = document.getElementById('bank-account-row');
+  row.style.display = (method === 'Cash') ? 'none' : '';
+}
+
+// ── Submit ───────────────────────────────────────────────────────────────────
+function submitPayment(e) {
+  e.preventDefault();
+  var supplier = document.getElementById('m-supplier').value;
+  var date     = document.getElementById('m-date').value;
+  var amount   = document.getElementById('m-amount').value;
+  var method   = document.getElementById('m-method').value;
+
+  var checked = document.querySelectorAll('input[name="inv-check"]:checked');
+  if (!supplier || !date || !amount || checked.length === 0) {
+    alert('Please select a supplier, at least one invoice, and enter payment details.');
+    return;
+  }
+
+  closeModal();
+
+  var refs = Array.from(checked).map(function(cb) { return cb.value; }).join(', ');
+  var toast = document.createElement('div');
+  toast.textContent = 'Payment of LKR ' + Number(amount).toLocaleString() + ' recorded for ' + refs + '.';
+  toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#065f46;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:opacity .4s;';
+  document.body.appendChild(toast);
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    setTimeout(function() { toast.remove(); }, 400);
+  }, 4000);
+
+  // Reset form
+  document.getElementById('payment-form').reset();
+  document.getElementById('m-invoices-container').innerHTML = '<span style="color:#94a3b8;font-size:13px;">Select a supplier to see invoices</span>';
+  document.getElementById('bank-account-row').style.display = '';
+}
+
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>

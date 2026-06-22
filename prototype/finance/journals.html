@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journals &amp; Trial Balance — R&amp;M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-success:hover{background:#059669;}
+.btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+.btn-xs{padding:3px 10px;font-size:11px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;} .badge-teal{background:#ccfbf1;color:#0f766e;}
+.badge-indigo{background:#e0e7ff;color:#3730a3;} .badge-cyan{background:#cffafe;color:#0e7490;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{padding:7px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:640px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* Tabs */
+.tab-bar{display:flex;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:0;}
+.tab-btn{padding:10px 20px;font-size:13px;font-weight:600;color:#64748b;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s;}
+.tab-btn.active{color:#B8732F;border-bottom-color:#B8732F;}
+.tab-btn:hover:not(.active){color:#374151;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Amount columns right-align */
+.amount{text-align:right;font-family:'Courier New',monospace;font-size:12.5px;}
+th.amount{text-align:right;}
+
+/* Trial balance total row */
+tr.tb-total td{background:#f8fafc;font-weight:700;color:#1e293b;border-top:2px solid #e2e8f0;}
+tr.tb-total:hover td{background:#f1f5f9;}
+
+/* Source type badge colours */
+.src-grn{background:#dbeafe;color:#1e40af;}
+.src-petty{background:#fef3c7;color:#92400e;}
+.src-payment{background:#d1fae5;color:#065f46;}
+.src-payroll{background:#ede9fe;color:#6d28d9;}
+.src-issue{background:#ccfbf1;color:#0f766e;}
+.src-adjustment{background:#ffedd5;color:#9a3412;}
+.src-bank{background:#cffafe;color:#0e7490;}
+
+/* Debit/credit positive colour */
+.debit-val{color:#0f766e;font-weight:600;}
+.credit-val{color:#6d28d9;font-weight:600;}
+.net-pos{color:#0f766e;}
+.net-neg{color:#dc2626;}
+</style>
+</head>
+<body style="display:flex;min-height:100vh;">
+
+<!-- SIDEBAR -->
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('journals','../');</script>
+
+<!-- MAIN -->
+<div style="margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:#1e293b;">Journals &amp; Trial Balance</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:1px;">Auto-posted financial transactions</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:12px;color:#94a3b8;">June 2026</span>
+      <div style="width:8px;height:8px;background:#10b981;border-radius:50%;"></div>
+      <span style="font-size:12px;color:#10b981;font-weight:600;">Period Open</span>
+    </div>
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:24px;flex:1;">
+
+    <!-- Summary stat cards -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Entries This Month</div>
+        <div style="font-size:26px;font-weight:700;color:#1e293b;margin-top:4px;">31</div>
+        <div style="font-size:11px;color:#10b981;margin-top:2px;">&#8593; 4 from last month</div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Total Debits</div>
+        <div style="font-size:22px;font-weight:700;color:#0f766e;margin-top:4px;">LKR 1,178,050</div>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">June 2026</div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Total Credits</div>
+        <div style="font-size:22px;font-weight:700;color:#6d28d9;margin-top:4px;">LKR 1,178,050</div>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">June 2026</div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Balance Check</div>
+        <div style="font-size:22px;font-weight:700;color:#10b981;margin-top:4px;">Balanced</div>
+        <div style="font-size:11px;color:#10b981;margin-top:2px;">&#10004; Debits = Credits</div>
+      </div>
+    </div>
+
+    <!-- Tabs Card -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:0 20px;" class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('journals')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;vertical-align:-2px;margin-right:5px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Journal Entries
+        </button>
+        <button class="tab-btn" onclick="switchTab('trialbalance')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;vertical-align:-2px;margin-right:5px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Trial Balance
+        </button>
+      </div>
+
+      <!-- TAB 1: Journal Entries -->
+      <div class="tab-panel active" id="tab-journals" style="padding:20px;">
+        <!-- Filter Bar -->
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <div>
+            <label class="form-label" style="margin-bottom:3px;">Period</label>
+            <input type="month" class="form-input" value="2026-06" style="min-width:150px;">
+          </div>
+          <div>
+            <label class="form-label" style="margin-bottom:3px;">Source Type</label>
+            <select class="form-input" style="min-width:200px;" id="sourceFilter" onchange="filterJournals()">
+              <option value="all">All Sources</option>
+              <option value="GRN">GRN</option>
+              <option value="Issue Note">Issue Note</option>
+              <option value="Supplier Payment">Supplier Payment</option>
+              <option value="Payroll">Payroll</option>
+              <option value="Petty Cash">Petty Cash</option>
+              <option value="Petty Cash Replenishment">Petty Cash Replenishment</option>
+              <option value="Bank">Bank</option>
+              <option value="Adjustment">Adjustment</option>
+            </select>
+          </div>
+          <div style="margin-left:auto;align-self:flex-end;">
+            <span style="font-size:12px;color:#94a3b8;" id="journalCount">Showing 8 entries</span>
+          </div>
+        </div>
+
+        <!-- Journal Table -->
+        <div style="max-height:450px;overflow-y:auto;border-radius:8px;border:1px solid #f1f5f9;">
+          <table id="journalTable">
+            <thead style="position:sticky;top:0;z-index:1;">
+              <tr>
+                <th>Entry #</th>
+                <th>Date</th>
+                <th>Source Type</th>
+                <th>Description</th>
+                <th class="amount">Debit</th>
+                <th class="amount">Credit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="journalBody">
+              <tr data-source="GRN">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0031</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-12</td>
+                <td><span class="badge src-grn">GRN</span></td>
+                <td style="max-width:280px;color:#374151;">Goods received (cash) — GRN-2026-0031, SL Fuel</td>
+                <td class="amount debit-val">LKR 35,000</td>
+                <td class="amount credit-val">LKR 35,000</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0031','GRN','2026-06-12','Goods received (cash) — GRN-2026-0031, SL Fuel',35000)">Detail</button></td>
+              </tr>
+              <tr data-source="Issue Note">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0030</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-12</td>
+                <td><span class="badge src-issue">Issue Note</span></td>
+                <td style="max-width:280px;color:#374151;">Items issued to Ratnapura Site A — ISN-0019</td>
+                <td class="amount debit-val">LKR 12,500</td>
+                <td class="amount credit-val">LKR 12,500</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0030','Issue Note','2026-06-12','Items issued to Ratnapura Site A — ISN-0019',12500)">Detail</button></td>
+              </tr>
+              <tr data-source="Petty Cash">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0029</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-11</td>
+                <td><span class="badge src-petty">Petty Cash</span></td>
+                <td style="max-width:280px;color:#374151;">PCH-2026-0010 — Office supplies</td>
+                <td class="amount debit-val">LKR 3,200</td>
+                <td class="amount credit-val">LKR 3,200</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0029','Petty Cash','2026-06-11','PCH-2026-0010 — Office supplies',3200)">Detail</button></td>
+              </tr>
+              <tr data-source="GRN">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0028</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-11</td>
+                <td><span class="badge src-grn">GRN</span></td>
+                <td style="max-width:280px;color:#374151;">Goods received (credit) — GRN-2026-0030, Pioneer</td>
+                <td class="amount debit-val">LKR 68,000</td>
+                <td class="amount credit-val">LKR 68,000</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0028','GRN','2026-06-11','Goods received (credit) — GRN-2026-0030, Pioneer',68000)">Detail</button></td>
+              </tr>
+              <tr data-source="GRN">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0027</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-10</td>
+                <td><span class="badge src-grn">GRN</span></td>
+                <td style="max-width:280px;color:#374151;">Goods received (credit) — GRN-2026-0029</td>
+                <td class="amount debit-val">LKR 22,500</td>
+                <td class="amount credit-val">LKR 22,500</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0027','GRN','2026-06-10','Goods received (credit) — GRN-2026-0029',22500)">Detail</button></td>
+              </tr>
+              <tr data-source="Petty Cash">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0026</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-08</td>
+                <td><span class="badge src-petty">Petty Cash</span></td>
+                <td style="max-width:280px;color:#374151;">PCH-2026-0009 — Field operations</td>
+                <td class="amount debit-val">LKR 1,850</td>
+                <td class="amount credit-val">LKR 1,850</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0026','Petty Cash','2026-06-08','PCH-2026-0009 — Field operations',1850)">Detail</button></td>
+              </tr>
+              <tr data-source="Supplier Payment">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0025</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-05</td>
+                <td><span class="badge src-payment">Supplier Payment</span></td>
+                <td style="max-width:280px;color:#374151;">Payment to Lanka Construction</td>
+                <td class="amount debit-val">LKR 50,000</td>
+                <td class="amount credit-val">LKR 50,000</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0025','Supplier Payment','2026-06-05','Payment to Lanka Construction',50000)">Detail</button></td>
+              </tr>
+              <tr data-source="Payroll">
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;white-space:nowrap;">JE-2026-0024</td>
+                <td style="white-space:nowrap;color:#64748b;font-size:12px;">2026-06-01</td>
+                <td><span class="badge src-payroll">Payroll</span></td>
+                <td style="max-width:280px;color:#374151;">May 2026 payroll posting</td>
+                <td class="amount debit-val">LKR 985,000</td>
+                <td class="amount credit-val">LKR 985,000</td>
+                <td><button class="btn btn-secondary btn-xs" onclick="openDetailModal('JE-2026-0024','Payroll','2026-06-01','May 2026 payroll posting',985000)">Detail</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;color:#94a3b8;">Auto-posted entries are read-only. Manual adjustments require an Adjustment journal.</span>
+          <button class="btn btn-secondary btn-sm">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: Trial Balance -->
+      <div class="tab-panel" id="tab-trialbalance" style="padding:20px;">
+        <!-- Period Selector & Generate -->
+        <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+          <div>
+            <label class="form-label" style="margin-bottom:3px;">Reporting Period</label>
+            <input type="month" class="form-input" value="2026-06" id="tbPeriod" style="min-width:160px;">
+          </div>
+          <button class="btn btn-copper" onclick="generateTrialBalance()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            Generate
+          </button>
+          <button class="btn btn-success" onclick="exportExcel()" style="margin-left:auto;">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export to Excel
+          </button>
+        </div>
+
+        <!-- Trial Balance Generated Banner -->
+        <div id="tbBanner" style="background:#d1fae5;border:1px solid #6ee7b7;border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12.5px;color:#065f46;">
+          <svg width="15" height="15" fill="none" stroke="#065f46" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Trial Balance generated for <strong style="margin-left:4px;">June 2026</strong>. All accounts balance. &nbsp;<span style="color:#10b981;">Debits = Credits = LKR 1,178,050</span>
+        </div>
+
+        <!-- Trial Balance Table -->
+        <div style="border-radius:8px;border:1px solid #f1f5f9;overflow:hidden;">
+          <table id="tbTable">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Account Name</th>
+                <th>Type</th>
+                <th class="amount">Total Debit</th>
+                <th class="amount">Total Credit</th>
+                <th class="amount">Net Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;">1100</td>
+                <td>Cash in Hand</td>
+                <td><span class="badge badge-blue">Asset</span></td>
+                <td class="amount debit-val">LKR 500,000</td>
+                <td class="amount credit-val">LKR 35,000</td>
+                <td class="amount net-pos">LKR 465,000</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;">1110</td>
+                <td>Bank Account</td>
+                <td><span class="badge badge-blue">Asset</span></td>
+                <td class="amount debit-val">LKR 2,450,000</td>
+                <td class="amount credit-val">LKR 985,000</td>
+                <td class="amount net-pos">LKR 1,465,000</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;">1200</td>
+                <td>Inventory Stock</td>
+                <td><span class="badge badge-blue">Asset</span></td>
+                <td class="amount debit-val">LKR 125,500</td>
+                <td class="amount credit-val">LKR 12,500</td>
+                <td class="amount net-pos">LKR 113,000</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#1e40af;">1300</td>
+                <td>Prepaid Expenses</td>
+                <td><span class="badge badge-blue">Asset</span></td>
+                <td class="amount debit-val">LKR 48,000</td>
+                <td class="amount credit-val">LKR 0</td>
+                <td class="amount net-pos">LKR 48,000</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#991b1b;">2100</td>
+                <td>Accounts Payable (Suppliers)</td>
+                <td><span class="badge badge-red">Liability</span></td>
+                <td class="amount debit-val">LKR 50,000</td>
+                <td class="amount credit-val">LKR 90,500</td>
+                <td class="amount net-neg">LKR (40,500)</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#991b1b;">2200</td>
+                <td>EPF Payable</td>
+                <td><span class="badge badge-red">Liability</span></td>
+                <td class="amount debit-val">LKR 0</td>
+                <td class="amount credit-val">LKR 118,200</td>
+                <td class="amount net-neg">LKR (118,200)</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#991b1b;">2210</td>
+                <td>ETF Payable</td>
+                <td><span class="badge badge-red">Liability</span></td>
+                <td class="amount debit-val">LKR 0</td>
+                <td class="amount credit-val">LKR 39,400</td>
+                <td class="amount net-neg">LKR (39,400)</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#6d28d9;">3100</td>
+                <td>Retained Earnings</td>
+                <td><span class="badge badge-purple">Equity</span></td>
+                <td class="amount debit-val">LKR 0</td>
+                <td class="amount credit-val">LKR 1,892,900</td>
+                <td class="amount net-neg">LKR (1,892,900)</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#92400e;">5100</td>
+                <td>Procurement Expense</td>
+                <td><span class="badge badge-amber">Expense</span></td>
+                <td class="amount debit-val">LKR 125,500</td>
+                <td class="amount credit-val">LKR 0</td>
+                <td class="amount net-pos">LKR 125,500</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#92400e;">5200</td>
+                <td>Petty Cash Expense</td>
+                <td><span class="badge badge-amber">Expense</span></td>
+                <td class="amount debit-val">LKR 5,050</td>
+                <td class="amount credit-val">LKR 0</td>
+                <td class="amount net-pos">LKR 5,050</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#92400e;">5300</td>
+                <td>Payroll Expense</td>
+                <td><span class="badge badge-amber">Expense</span></td>
+                <td class="amount debit-val">LKR 985,000</td>
+                <td class="amount credit-val">LKR 0</td>
+                <td class="amount net-pos">LKR 985,000</td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-weight:600;color:#92400e;">5400</td>
+                <td>Site Operations Expense</td>
+                <td><span class="badge badge-amber">Expense</span></td>
+                <td class="amount debit-val">LKR 12,500</td>
+                <td class="amount credit-val">LKR 0</td>
+                <td class="amount net-pos">LKR 12,500</td>
+              </tr>
+              <!-- TOTAL ROW -->
+              <tr class="tb-total">
+                <td colspan="3" style="font-weight:700;color:#1e293b;">TOTAL</td>
+                <td class="amount" style="font-weight:700;color:#0f766e;">LKR 4,301,550</td>
+                <td class="amount" style="font-weight:700;color:#6d28d9;">LKR 3,173,500</td>
+                <td class="amount" style="font-weight:700;color:#1e293b;">LKR 1,128,050</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;color:#94a3b8;">Generated: 15 Jun 2026, 10:42 AM &nbsp;·&nbsp; FY 2026 Q2</span>
+          <span style="font-size:12px;color:#10b981;font-weight:600;">&#10004; Ledger is balanced</span>
+        </div>
+      </div>
+
+    </div><!-- /tab card -->
+  </div><!-- /page body -->
+</div><!-- /main -->
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#1e293b;" id="detailTitle">Journal Entry Detail</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px;" id="detailSubtitle"></div>
+      </div>
+      <button onclick="closeModal('detailModal')" style="background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Entry header info -->
+    <div style="background:#f8fafc;border-radius:8px;padding:14px 16px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;">Entry #</div>
+        <div style="font-size:13px;font-weight:700;color:#1e40af;margin-top:3px;font-family:monospace;" id="detailEntryNo"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;">Date</div>
+        <div style="font-size:13px;font-weight:600;color:#374151;margin-top:3px;" id="detailDate"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;">Source</div>
+        <div style="font-size:13px;font-weight:600;color:#374151;margin-top:3px;" id="detailSource"></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;margin-bottom:6px;">Description</div>
+      <div style="font-size:13px;color:#374151;line-height:1.5;" id="detailDesc"></div>
+    </div>
+
+    <!-- Debit/Credit lines table -->
+    <div style="border-radius:8px;border:1px solid #f1f5f9;overflow:hidden;margin-bottom:16px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Account Name</th>
+            <th class="amount">Debit (LKR)</th>
+            <th class="amount">Credit (LKR)</th>
+          </tr>
+        </thead>
+        <tbody id="detailLines">
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:13px;color:#065f46;font-weight:600;">Entry is balanced</span>
+      <span style="font-size:13px;color:#065f46;">&#10004; Debit = Credit</span>
+    </div>
+
+    <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #f1f5f9;padding-top:16px;">
+      <button class="btn btn-secondary" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn btn-secondary btn-sm">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Print / Export
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---- Tab switching ---- */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelector('[onclick="switchTab(\'' + name + '\')"]').classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+/* ---- Journal filter ---- */
+function filterJournals() {
+  var val = document.getElementById('sourceFilter').value;
+  var rows = document.querySelectorAll('#journalBody tr');
+  var count = 0;
+  rows.forEach(function(row) {
+    var src = row.getAttribute('data-source');
+    if (val === 'all' || src === val) {
+      row.style.display = '';
+      count++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+  document.getElementById('journalCount').textContent = 'Showing ' + count + ' ' + (count === 1 ? 'entry' : 'entries');
+}
+
+/* ---- Trial Balance generate (shows static data with animation) ---- */
+function generateTrialBalance() {
+  var period = document.getElementById('tbPeriod').value;
+  var parts = period.split('-');
+  var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var label = monthNames[parseInt(parts[1]) - 1] + ' ' + parts[0];
+  var banner = document.getElementById('tbBanner');
+  banner.innerHTML = '<svg width="15" height="15" fill="none" stroke="#065f46" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Trial Balance generated for <strong style="margin-left:4px;">' + label + '</strong>. All accounts balance. &nbsp;<span style="color:#10b981;">Debits = Credits = LKR 1,178,050</span>';
+  banner.style.display = 'flex';
+}
+
+/* ---- Detail modal ---- */
+var entryLines = {
+  'JE-2026-0031': [
+    { code: '1200', name: 'Inventory Stock',               debit: 35000, credit: 0 },
+    { code: '1100', name: 'Cash in Hand',                   debit: 0,     credit: 35000 }
+  ],
+  'JE-2026-0030': [
+    { code: '5400', name: 'Site Operations Expense',        debit: 12500, credit: 0 },
+    { code: '1200', name: 'Inventory Stock',                debit: 0,     credit: 12500 }
+  ],
+  'JE-2026-0029': [
+    { code: '5200', name: 'Petty Cash Expense',             debit: 3200,  credit: 0 },
+    { code: '1100', name: 'Cash in Hand',                   debit: 0,     credit: 3200 }
+  ],
+  'JE-2026-0028': [
+    { code: '1200', name: 'Inventory Stock',                debit: 68000, credit: 0 },
+    { code: '2100', name: 'Accounts Payable (Suppliers)',   debit: 0,     credit: 68000 }
+  ],
+  'JE-2026-0027': [
+    { code: '1200', name: 'Inventory Stock',                debit: 22500, credit: 0 },
+    { code: '2100', name: 'Accounts Payable (Suppliers)',   debit: 0,     credit: 22500 }
+  ],
+  'JE-2026-0026': [
+    { code: '5200', name: 'Petty Cash Expense',             debit: 1850,  credit: 0 },
+    { code: '1100', name: 'Cash in Hand',                   debit: 0,     credit: 1850 }
+  ],
+  'JE-2026-0025': [
+    { code: '2100', name: 'Accounts Payable (Suppliers)',   debit: 50000, credit: 0 },
+    { code: '1110', name: 'Bank Account',                   debit: 0,     credit: 50000 }
+  ],
+  'JE-2026-0024': [
+    { code: '5300', name: 'Payroll Expense',                debit: 985000, credit: 0 },
+    { code: '2200', name: 'EPF Payable',                    debit: 0,      credit: 118200 },
+    { code: '2210', name: 'ETF Payable',                    debit: 0,      credit: 39400 },
+    { code: '1110', name: 'Bank Account',                   debit: 0,      credit: 827400 }
+  ]
+};
+
+function fmt(n) {
+  return n.toLocaleString('en-LK');
+}
+
+function openDetailModal(entryNo, source, date, desc, amount) {
+  document.getElementById('detailTitle').textContent = entryNo;
+  document.getElementById('detailSubtitle').textContent = source + ' — auto-posted';
+  document.getElementById('detailEntryNo').textContent = entryNo;
+  document.getElementById('detailDate').textContent = date;
+  document.getElementById('detailSource').textContent = source;
+  document.getElementById('detailDesc').textContent = desc;
+
+  var lines = entryLines[entryNo] || [
+    { code: '—', name: 'Account Dr', debit: amount, credit: 0 },
+    { code: '—', name: 'Account Cr', debit: 0,      credit: amount }
+  ];
+  var tbody = document.getElementById('detailLines');
+  tbody.innerHTML = '';
+  lines.forEach(function(l) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td style="font-family:monospace;font-weight:600;color:#1e40af;">' + l.code + '</td>'
+      + '<td>' + l.name + '</td>'
+      + '<td class="amount debit-val">' + (l.debit > 0 ? 'LKR ' + fmt(l.debit) : '') + '</td>'
+      + '<td class="amount credit-val">' + (l.credit > 0 ? 'LKR ' + fmt(l.credit) : '') + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function exportExcel() {
+  alert('Excel export triggered (prototype). In production this would download a .xlsx file.');
+}
+
+/* Close modals on backdrop click */
+document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+</script>
+
+</body>
+</html>

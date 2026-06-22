@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pending Approvals</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* Main layout */
+.main-content{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;}
+.page-body{padding:24px 28px;flex:1;}
+
+/* Summary chips */
+.chips-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid transparent;}
+.chip-amber{background:#fef3c7;color:#92400e;border-color:#fde68a;}
+.chip-count{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#f59e0b;color:#fff;font-size:11px;font-weight:700;}
+
+/* Table card */
+.table-scroll{max-height:500px;overflow-y:auto;}
+.doc-link{color:#B8732F;font-weight:600;text-decoration:none;}
+.doc-link:hover{text-decoration:underline;}
+
+/* Step badge */
+.step-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;background:#ede9fe;color:#6d28d9;}
+
+/* Actions cell */
+.actions-cell{display:flex;gap:6px;align-items:center;}
+
+/* History section */
+.history-card{margin-top:24px;}
+.history-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;}
+.history-item:last-child{border-bottom:none;}
+.history-left{display:flex;flex-direction:column;gap:2px;}
+.history-doc{font-weight:600;font-size:13px;color:#1e293b;}
+.history-meta{font-size:12px;color:#64748b;}
+.history-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.history-amount{font-size:13px;font-weight:600;color:#374151;}
+.history-date{font-size:12px;color:#94a3b8;}
+
+/* Toast */
+.toast-container{position:fixed;top:20px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:9px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:slideIn .25s ease;}
+.toast-success{background:#10b981;}
+.toast-info{background:#3b82f6;}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+@keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
+
+/* Section heading */
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-size:15px;font-weight:700;color:#1e293b;}
+.section-sub{font-size:12px;color:#64748b;margin-top:2px;}
+
+/* Reject modal */
+.modal-title{font-size:16px;font-weight:700;color:#1e293b;margin-bottom:4px;}
+.modal-subtitle{font-size:13px;color:#64748b;margin-bottom:20px;}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+
+/* Topbar subtitle */
+.topbar-info{display:flex;flex-direction:column;}
+.topbar-title{font-size:17px;font-weight:700;color:#1e293b;line-height:1.2;}
+.topbar-subtitle{font-size:12px;color:#64748b;}
+
+/* Empty state */
+.empty-state{text-align:center;padding:40px 20px;color:#94a3b8;font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar-container"></div>
+<script src="sidebar.js"></script>
+<script>initSidebar('approvals','');</script>
+
+<!-- Main Content -->
+<div class="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">Pending Approvals</div>
+      <div class="topbar-subtitle">Documents awaiting your decision</div>
+    </div>
+  </div>
+
+  <!-- Page Body -->
+  <div class="page-body">
+
+    <!-- Summary Chips -->
+    <div class="chips-row">
+      <div class="chip chip-amber">
+        <span>Purchase Requisitions</span>
+        <span class="chip-count" id="chip-pr">4</span>
+      </div>
+      <div class="chip chip-amber">
+        <span>Petty Cash Vouchers</span>
+        <span class="chip-count" id="chip-pcv">2</span>
+      </div>
+      <div class="chip chip-amber">
+        <span>Stock Adjustments</span>
+        <span class="chip-count" id="chip-sa">1</span>
+      </div>
+    </div>
+
+    <!-- Approvals Table -->
+    <div class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-title">Pending Approvals</div>
+          <div class="section-sub">All documents awaiting your review</div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="approvals-table">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Submitted By</th>
+              <th>Submitted At</th>
+              <th>Step</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="approvals-tbody">
+            <tr data-id="PR-2026-0023" data-type="pr">
+              <td><a href="#" class="doc-link">PR-2026-0023</a></td>
+              <td><span class="badge badge-blue">Purchase Requisition</span></td>
+              <td>LKR 128,500</td>
+              <td>K. Perera</td>
+              <td>2026-06-12 09:14</td>
+              <td><span class="step-badge">Step 1 of 2</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'PR-2026-0023')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'PR-2026-0023')">Reject</button>
+              </td>
+            </tr>
+            <tr data-id="PR-2026-0022" data-type="pr">
+              <td><a href="#" class="doc-link">PR-2026-0022</a></td>
+              <td><span class="badge badge-blue">Purchase Requisition</span></td>
+              <td>LKR 45,000</td>
+              <td>S. Fernando</td>
+              <td>2026-06-12 10:30</td>
+              <td><span class="step-badge">Step 2 of 2</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'PR-2026-0022')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'PR-2026-0022')">Reject</button>
+              </td>
+            </tr>
+            <tr data-id="PR-2026-0021" data-type="pr">
+              <td><a href="#" class="doc-link">PR-2026-0021</a></td>
+              <td><span class="badge badge-blue">Purchase Requisition</span></td>
+              <td>LKR 78,200</td>
+              <td>R. Silva</td>
+              <td>2026-06-11 14:20</td>
+              <td><span class="step-badge">Step 1 of 2</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'PR-2026-0021')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'PR-2026-0021')">Reject</button>
+              </td>
+            </tr>
+            <tr data-id="PR-2026-0020" data-type="pr">
+              <td><a href="#" class="doc-link">PR-2026-0020</a></td>
+              <td><span class="badge badge-blue">Purchase Requisition</span></td>
+              <td>LKR 194,500</td>
+              <td>M. Jayawardena</td>
+              <td>2026-06-11 09:00</td>
+              <td><span class="step-badge">Step 2 of 2</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'PR-2026-0020')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'PR-2026-0020')">Reject</button>
+              </td>
+            </tr>
+            <tr data-id="PCH-2026-0012" data-type="pcv">
+              <td><a href="#" class="doc-link">PCH-2026-0012</a></td>
+              <td><span class="badge badge-orange">Petty Cash Voucher</span></td>
+              <td>LKR 3,500</td>
+              <td>K. Dissanayake</td>
+              <td>2026-06-12 11:00</td>
+              <td><span class="step-badge">Step 1 of 1</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'PCH-2026-0012')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'PCH-2026-0012')">Reject</button>
+              </td>
+            </tr>
+            <tr data-id="PCH-2026-0011" data-type="pcv">
+              <td><a href="#" class="doc-link">PCH-2026-0011</a></td>
+              <td><span class="badge badge-orange">Petty Cash Voucher</span></td>
+              <td>LKR 2,800</td>
+              <td>N. Wickramasinghe</td>
+              <td>2026-06-11 15:30</td>
+              <td><span class="step-badge">Step 1 of 1</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'PCH-2026-0011')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'PCH-2026-0011')">Reject</button>
+              </td>
+            </tr>
+            <tr data-id="ADJ-2026-0004" data-type="sa">
+              <td><a href="#" class="doc-link">ADJ-2026-0004</a></td>
+              <td><span class="badge badge-purple">Stock Adjustment</span></td>
+              <td>LKR 8,500</td>
+              <td>K. Dissanayake</td>
+              <td>2026-06-12 10:30</td>
+              <td><span class="step-badge">Step 1 of 1</span></td>
+              <td class="actions-cell">
+                <button class="btn btn-success btn-sm" onclick="approveRow(this, 'ADJ-2026-0004')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="openRejectModal(this, 'ADJ-2026-0004')">Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div id="empty-state" class="empty-state" style="display:none;">
+          <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          All caught up! No pending approvals.
+        </div>
+      </div>
+    </div>
+
+    <!-- Approval History -->
+    <div class="card history-card">
+      <div class="section-heading">
+        <div>
+          <div class="section-title">Approval History</div>
+          <div class="section-sub">Recently completed approvals</div>
+        </div>
+      </div>
+      <div>
+        <div class="history-item">
+          <div class="history-left">
+            <div class="history-doc">PR-2026-0018</div>
+            <div class="history-meta">
+              <span class="badge badge-approved" style="font-size:11px;padding:1px 8px;">Approved</span>
+              &nbsp;by S. Fernando
+            </div>
+          </div>
+          <div class="history-right">
+            <div class="history-amount">LKR 65,000</div>
+            <div class="history-date">2026-06-10</div>
+          </div>
+        </div>
+        <div class="history-item">
+          <div class="history-left">
+            <div class="history-doc">ADJ-2026-0003</div>
+            <div class="history-meta">
+              <span class="badge badge-approved" style="font-size:11px;padding:1px 8px;">Approved</span>
+              &nbsp;by Admin
+            </div>
+          </div>
+          <div class="history-right">
+            <div class="history-amount">LKR 12,000</div>
+            <div class="history-date">2026-06-08</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="reject-modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Reject Document</div>
+    <div class="modal-subtitle" id="reject-modal-subtitle">Provide a reason for rejecting this document.</div>
+    <div>
+      <label class="form-label" for="reject-reason">Rejection Reason <span style="color:#ef4444;">*</span></label>
+      <textarea id="reject-reason" class="form-input" rows="4" placeholder="Enter reason for rejection..." style="resize:vertical;min-height:90px;"></textarea>
+      <div id="reject-reason-error" style="color:#ef4444;font-size:12px;margin-top:4px;display:none;">Please enter a rejection reason.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmReject()">Reject Document</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  // State
+  let rejectTargetRow = null;
+  let rejectTargetId = null;
+
+  // Chip counts (mutable)
+  const chipCounts = { pr: 4, pcv: 2, sa: 1 };
+  const typeToChip = { pr: 'pr', pcv: 'pcv', sa: 'sa' };
+
+  function updateChipCount(type) {
+    if (chipCounts[type] > 0) {
+      chipCounts[type]--;
+    }
+    const el = document.getElementById('chip-' + type);
+    if (el) el.textContent = chipCounts[type];
+    if (chipCounts[type] === 0) {
+      if (el) {
+        el.style.background = '#6b7280';
+      }
+    }
+  }
+
+  function getRowType(row) {
+    return row.getAttribute('data-type');
+  }
+
+  function removeRow(row) {
+    row.style.transition = 'opacity .25s, background .25s';
+    row.style.opacity = '0';
+    row.style.background = '#f0fdf4';
+    setTimeout(() => {
+      row.remove();
+      checkEmptyState();
+    }, 280);
+  }
+
+  function checkEmptyState() {
+    const tbody = document.getElementById('approvals-tbody');
+    const emptyState = document.getElementById('empty-state');
+    if (tbody && tbody.rows.length === 0) {
+      emptyState.style.display = 'block';
+    }
+  }
+
+  function approveRow(btn, docId) {
+    const row = btn.closest('tr');
+    const type = getRowType(row);
+    updateChipCount(type);
+    removeRow(row);
+    showToast('Approved successfully — ' + docId, 'success');
+  }
+
+  function openRejectModal(btn, docId) {
+    rejectTargetRow = btn.closest('tr');
+    rejectTargetId = docId;
+    document.getElementById('reject-modal-subtitle').textContent =
+      'Provide a reason for rejecting ' + docId + '.';
+    document.getElementById('reject-reason').value = '';
+    document.getElementById('reject-reason-error').style.display = 'none';
+    document.getElementById('reject-modal-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('reject-reason').focus(), 100);
+  }
+
+  function closeRejectModal() {
+    document.getElementById('reject-modal-overlay').classList.remove('open');
+    rejectTargetRow = null;
+    rejectTargetId = null;
+  }
+
+  function confirmReject() {
+    const reason = document.getElementById('reject-reason').value.trim();
+    if (!reason) {
+      document.getElementById('reject-reason-error').style.display = 'block';
+      return;
+    }
+    document.getElementById('reject-reason-error').style.display = 'none';
+    const type = getRowType(rejectTargetRow);
+    updateChipCount(type);
+    removeRow(rejectTargetRow);
+    showToast('Rejected — ' + rejectTargetId, 'info');
+    closeRejectModal();
+  }
+
+  function showToast(message, variant) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-' + (variant || 'success');
+
+    const icon = document.createElement('span');
+    if (variant === 'success') {
+      icon.innerHTML = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+    } else {
+      icon.innerHTML = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+    }
+    toast.appendChild(icon);
+
+    const text = document.createElement('span');
+    text.textContent = message;
+    toast.appendChild(text);
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.animation = 'fadeOut .3s ease forwards';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  // Close modal on overlay click
+  document.getElementById('reject-modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeRejectModal();
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeRejectModal();
+  });
+</script>
+
+</body>
+</html>

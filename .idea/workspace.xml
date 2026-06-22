@@ -4,7 +4,26 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="369688b6-abde-4b59-9c02-54bb0e209234" name="Changes" comment="" />
+    <list default="true" id="369688b6-abde-4b59-9c02-54bb0e209234" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-client/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/erp-client/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-client/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/erp-client/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-client/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/erp-client/src/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-client/src/api/client.ts" beforeDir="false" afterPath="$PROJECT_DIR$/erp-client/src/api/client.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-client/src/main.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/erp-client/src/main.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-client/src/pages/LoginPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/erp-client/src/pages/LoginPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/finance/application/listener/GoodsReceivedListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/finance/application/listener/GoodsReceivedListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/finance/package-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/finance/package-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/finance/web/PettyCashController.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/finance/web/PettyCashController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/inventory/web/IssueNoteController.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/inventory/web/IssueNoteController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/inventory/web/StockController.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/inventory/web/StockController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/platform/api/PlatformApi.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/platform/api/PlatformApi.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/platform/api/PlatformApiImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/platform/api/PlatformApiImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/procurement/application/SupplierService.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/procurement/application/SupplierService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/procurement/web/PurchaseOrderController.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/procurement/web/PurchaseOrderController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/procurement/web/PurchaseRequisitionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/erp-server/src/main/java/com/erp/procurement/web/PurchaseRequisitionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prototype.html" beforeDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -30,6 +49,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "dev",
+    "last_opened_file_path": "E:/Software Apps/erp",
     "onboarding.tips.debug.path": "E:/erp-b/src/main/java/org/example/Main.java",
     "settings.editor.selected.configurable": "project.propVCSSupport.DirectoryMappings"
   }

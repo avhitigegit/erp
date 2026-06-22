@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Purchase Requisition | Procurement</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+    .badge-draft{background:#f1f5f9;color:#475569;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+    select.form-input{appearance:auto;}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+    /* Line Items table specifics */
+    .line-table{width:100%;border-collapse:collapse;font-size:13px;}
+    .line-table th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    .line-table td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+    .line-table tr:hover td{background:#fafafa;}
+    .line-table select,.line-table input[type="number"]{border:1px solid #e2e8f0;border-radius:5px;padding:6px 10px;font-size:13px;color:#374151;background:#fff;outline:none;}
+    .line-table select:focus,.line-table input[type="number"]:focus{border-color:#B8732F;box-shadow:0 0 0 2px rgba(184,115,47,.12);}
+    .uom-text{color:#64748b;font-size:13px;font-style:italic;}
+    .row-num{color:#94a3b8;font-weight:500;font-size:12px;}
+    .btn-del{background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;padding:2px 7px;border-radius:4px;line-height:1;transition:color .12s,background .12s;}
+    .btn-del:hover{color:#dc2626;background:#fee2e2;}
+    .line-total-cell{font-weight:600;color:#1e293b;text-align:right;white-space:nowrap;}
+    .total-section{padding:16px 20px;border-top:1px solid #f1f5f9;display:flex;justify-content:flex-end;}
+    .total-box{min-width:280px;}
+    .total-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#64748b;}
+    .total-row.grand{border-top:1px solid #e2e8f0;margin-top:8px;padding-top:10px;font-size:16px;font-weight:700;color:#1e293b;}
+    .total-row.grand .amount{color:#B8732F;}
+
+    /* Card header */
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+    .card-title{font-size:15px;font-weight:700;color:#1e293b;}
+
+    /* Grid */
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .span-2{grid-column:1/-1;}
+
+    /* Toast */
+    #toast{position:fixed;bottom:24px;right:24px;z-index:999;display:none;}
+    .toast-inner{display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.18);font-size:14px;font-weight:600;color:#fff;min-width:260px;animation:slideIn .25s ease;}
+    @keyframes slideIn{from{transform:translateY(10px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+    .toast-success{background:#166534;}
+    .toast-error{background:#991b1b;}
+    .toast-info{background:#23272E;}
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div id="sidebar-container"></div>
+  <script src="../sidebar.js"></script>
+  <script>initSidebar('requisitions','../');</script>
+
+  <!-- Page wrapper pushed right of sidebar -->
+  <div id="main-content" style="margin-left:240px;min-height:100vh;display:flex;flex-direction:column;">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:1px;">
+          <a href="requisitions.html" style="color:#B8732F;text-decoration:none;">Procurement</a>
+          <span style="margin:0 4px;">/</span>
+          <a href="requisitions.html" style="color:#94a3b8;text-decoration:none;">Purchase Requisitions</a>
+          <span style="margin:0 4px;">/</span>
+          <span style="color:#374151;">New</span>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#1e293b;">New Purchase Requisition</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:1px;">Create a new procurement request</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge badge-draft">Draft</span>
+        <span style="font-size:12px;color:#94a3b8;">15 Jun 2026</span>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div style="flex:1;padding:24px 28px;">
+      <form id="prForm" onsubmit="return false;" novalidate>
+
+        <!-- Header Details Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <span class="card-title">Requisition Details</span>
+            <span style="font-size:12px;color:#94a3b8;font-family:monospace;">PR-2026-0048</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="form-label" for="projectSite">Project Site <span style="color:#ef4444;">*</span></label>
+              <select id="projectSite" class="form-input" required>
+                <option value="" disabled selected>-- Select Site --</option>
+                <option value="ratnapura">Ratnapura Site A</option>
+                <option value="balangoda">Balangoda Site</option>
+                <option value="head-office">Head Office</option>
+                <option value="colombo">Colombo Office</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="neededBy">Needed By <span style="color:#ef4444;">*</span></label>
+              <input type="date" id="neededBy" class="form-input" required min="2026-06-15" />
+            </div>
+            <div class="span-2">
+              <label class="form-label" for="justification">Purpose / Justification <span style="color:#ef4444;">*</span></label>
+              <textarea id="justification" class="form-input" rows="3" required
+                placeholder="Describe the purpose and business justification for this requisition..."
+                style="resize:vertical;min-height:72px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Line Items Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <span class="card-title">Line Items</span>
+            <button type="button" class="btn btn-copper btn-sm" onclick="addRow()">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+              Add Row
+            </button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="line-table" id="lineTable">
+              <thead>
+                <tr>
+                  <th style="width:36px;">#</th>
+                  <th style="min-width:210px;">Item</th>
+                  <th style="width:90px;">UOM</th>
+                  <th style="width:90px;">Qty</th>
+                  <th style="width:160px;">Est. Unit Price (LKR)</th>
+                  <th style="width:140px;text-align:right;">Line Total</th>
+                  <th style="width:40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="lineBody">
+                <!-- rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Running total -->
+          <div class="total-section">
+            <div class="total-box">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span id="subtotalAmt">LKR 0.00</span>
+              </div>
+              <div class="total-row grand">
+                <span>Estimated Total</span>
+                <span class="amount" id="grandTotal">LKR 0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <a href="requisitions.html" class="btn btn-secondary">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+            Cancel
+          </a>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="saveDraft()">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+              Save as Draft
+            </button>
+            <button type="button" class="btn btn-copper" onclick="submitForApproval()">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              Submit for Approval
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">
+    <div id="toastInner" class="toast-inner toast-info">
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <script>
+    // ================================================
+    // Item Catalogue
+    // ================================================
+    var CATALOGUE = [
+      { name: 'Portland Cement 50kg', uom: 'Bags',    price: 1250  },
+      { name: 'Steel Rebar 12mm',     uom: 'Kg',      price: 285   },
+      { name: 'Safety Helmet',        uom: 'Pcs',     price: 850   },
+      { name: 'Diesel Fuel',          uom: 'Litres',  price: 340   },
+      { name: 'Hydraulic Oil 20L',    uom: 'Cans',    price: 4500  },
+      { name: 'Drill Bits Set',       uom: 'Set',     price: 12000 },
+      { name: 'PPE Safety Vest',      uom: 'Pcs',     price: 450   },
+      { name: 'Blasting Cable 100m',  uom: 'Rolls',   price: 8500  },
+      { name: 'Sand (Cubic Meter)',   uom: 'Cu.M',    price: 3500  },
+      { name: 'Engine Oil 5L',        uom: 'Cans',    price: 2200  }
+    ];
+
+    var rowSeq = 0;
+
+    function itemOptionsHtml(selectedName) {
+      var html = '<option value="" disabled' + (selectedName ? '' : ' selected') + '>-- Select Item --</option>';
+      CATALOGUE.forEach(function(item) {
+        var sel = item.name === selectedName ? ' selected' : '';
+        html += '<option value="' + item.name + '"' + sel + '>' + item.name + '</option>';
+      });
+      return html;
+    }
+
+    function fmtNum(n) {
+      return n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function makeRow(itemName, qty, price) {
+      rowSeq++;
+      var id = rowSeq;
+      var cat = CATALOGUE.find(function(i) { return i.name === itemName; });
+      var uomText  = cat ? cat.uom   : '';
+      var priceVal = (price !== undefined && price !== null) ? price : (cat ? cat.price : '');
+      var qtyVal   = (qty   !== undefined && qty   !== null) ? qty   : '';
+      var total = (qtyVal !== '' && priceVal !== '') ? (parseFloat(qtyVal) * parseFloat(priceVal)) : 0;
+      var totalDisplay = total > 0 ? 'LKR ' + fmtNum(total) : '—';
+
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-rid', id);
+      tr.innerHTML =
+        '<td style="padding:9px 12px;"><span class="row-num" id="rn-' + id + '">—</span></td>' +
+        '<td style="padding:7px 10px;">' +
+          '<select style="min-width:195px;" onchange="onItemSelect(this,' + id + ')">' +
+            itemOptionsHtml(itemName) +
+          '</select>' +
+        '</td>' +
+        '<td style="padding:9px 12px;"><span class="uom-text" id="uom-' + id + '">' + uomText + '</span></td>' +
+        '<td style="padding:7px 10px;">' +
+          '<input type="number" min="0" step="1" value="' + qtyVal + '" placeholder="0" ' +
+            'oninput="calcRow(' + id + ')" style="width:72px;text-align:center;" />' +
+        '</td>' +
+        '<td style="padding:7px 10px;">' +
+          '<input type="number" min="0" step="0.01" value="' + priceVal + '" placeholder="0.00" ' +
+            'oninput="calcRow(' + id + ')" style="width:120px;" />' +
+        '</td>' +
+        '<td class="line-total-cell" id="lt-' + id + '">' + totalDisplay + '</td>' +
+        '<td style="padding:6px 10px;text-align:center;">' +
+          '<button type="button" class="btn-del" onclick="deleteRow(' + id + ')" title="Remove row">&times;</button>' +
+        '</td>';
+      return tr;
+    }
+
+    function addRow(itemName, qty, price) {
+      var tbody = document.getElementById('lineBody');
+      tbody.appendChild(makeRow(itemName, qty, price));
+      reNumberRows();
+      recalcGrand();
+    }
+
+    function deleteRow(id) {
+      var tbody = document.getElementById('lineBody');
+      if (tbody.rows.length <= 1) {
+        showToast('error', 'At least one line item is required.');
+        return;
+      }
+      var tr = tbody.querySelector('tr[data-rid="' + id + '"]');
+      if (tr) {
+        tr.style.opacity = '0';
+        tr.style.transition = 'opacity .18s';
+        setTimeout(function() {
+          if (tr.parentNode) tr.parentNode.removeChild(tr);
+          reNumberRows();
+          recalcGrand();
+        }, 180);
+      }
+    }
+
+    function reNumberRows() {
+      var rows = document.getElementById('lineBody').querySelectorAll('tr');
+      for (var i = 0; i < rows.length; i++) {
+        var el = rows[i].querySelector('.row-num');
+        if (el) el.textContent = i + 1;
+      }
+    }
+
+    function onItemSelect(sel, id) {
+      var cat = CATALOGUE.find(function(i) { return i.name === sel.value; });
+      if (!cat) return;
+      var tr = document.querySelector('tr[data-rid="' + id + '"]');
+      var uomEl    = document.getElementById('uom-' + id);
+      var priceInp = tr.querySelectorAll('input[type="number"]')[1];
+      if (uomEl)    uomEl.textContent = cat.uom;
+      if (priceInp) priceInp.value    = cat.price;
+      calcRow(id);
+    }
+
+    function calcRow(id) {
+      var tr = document.querySelector('tr[data-rid="' + id + '"]');
+      if (!tr) return;
+      var inputs = tr.querySelectorAll('input[type="number"]');
+      var qty    = parseFloat(inputs[0].value) || 0;
+      var price  = parseFloat(inputs[1].value) || 0;
+      var total  = qty * price;
+      var ltEl   = document.getElementById('lt-' + id);
+      if (ltEl) ltEl.textContent = total > 0 ? 'LKR ' + fmtNum(total) : '—';
+      recalcGrand();
+    }
+
+    function recalcGrand() {
+      var rows = document.getElementById('lineBody').querySelectorAll('tr');
+      var sum  = 0;
+      rows.forEach(function(tr) {
+        var inputs = tr.querySelectorAll('input[type="number"]');
+        if (inputs.length >= 2) {
+          sum += (parseFloat(inputs[0].value) || 0) * (parseFloat(inputs[1].value) || 0);
+        }
+      });
+      var display = 'LKR ' + fmtNum(sum);
+      document.getElementById('subtotalAmt').textContent = display;
+      document.getElementById('grandTotal').textContent  = display;
+    }
+
+    function validateForm() {
+      if (!document.getElementById('projectSite').value) {
+        showToast('error', 'Please select a Project Site.'); return false;
+      }
+      if (!document.getElementById('neededBy').value) {
+        showToast('error', 'Please enter a Needed By date.'); return false;
+      }
+      if (!document.getElementById('justification').value.trim()) {
+        showToast('error', 'Please enter Purpose / Justification.'); return false;
+      }
+      var rows    = document.getElementById('lineBody').querySelectorAll('tr');
+      var hasItem = false;
+      for (var i = 0; i < rows.length; i++) {
+        var sel = rows[i].querySelector('select');
+        if (sel && sel.value) {
+          hasItem = true;
+          var inputs = rows[i].querySelectorAll('input[type="number"]');
+          if (!inputs[0].value || parseFloat(inputs[0].value) <= 0) {
+            showToast('error', 'Row ' + (i + 1) + ': please enter a valid Qty.'); return false;
+          }
+        }
+      }
+      if (!hasItem) {
+        showToast('error', 'Please add at least one line item.'); return false;
+      }
+      return true;
+    }
+
+    function saveDraft() {
+      showToast('success', 'Draft saved — PR-2026-0048');
+    }
+
+    function submitForApproval() {
+      if (!validateForm()) return;
+      showToast('info', 'Submitting PR-2026-0048...');
+      setTimeout(function() {
+        showToast('success', 'PR-2026-0048 submitted for approval.');
+      }, 1600);
+    }
+
+    var toastTimer = null;
+    function showToast(type, msg) {
+      var toast = document.getElementById('toast');
+      var inner = document.getElementById('toastInner');
+      document.getElementById('toastMsg').textContent = msg;
+      inner.className = 'toast-inner toast-' + type;
+      toast.style.display = 'block';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.style.display = 'none'; }, 3500);
+    }
+
+    // Pre-fill two rows
+    document.addEventListener('DOMContentLoaded', function() {
+      addRow('Portland Cement 50kg', 100, 1250);
+      addRow('Steel Rebar 12mm',     200, 285);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotations (RFQ) — R&amp;M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:640px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+.compare-panel{display:none;margin-top:20px;}
+.compare-panel.open{display:block;}
+.line-table{width:100%;border-collapse:collapse;font-size:12px;}
+.line-table th{background:#f8fafc;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid #e2e8f0;}
+.line-table td{padding:7px 10px;border-bottom:1px solid #f1f5f9;}
+.line-table input,.line-table select{width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:5px 8px;font-size:12px;color:#1e293b;background:#fff;}
+.line-table input:focus,.line-table select:focus{border-color:#B8732F;outline:none;}
+</style>
+</head>
+<body style="display:flex;min-height:100vh;">
+
+<!-- SIDEBAR -->
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('quotations','../');</script>
+
+<!-- MAIN -->
+<main style="margin-left:240px;flex:1;">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <h2 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Quotations (RFQ)</h2>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Supplier quotations and comparisons</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;">System Administrator</span>
+      <button onclick="openNewQuotation()" class="btn btn-copper">
+        <svg width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Quotation Request
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:24px 28px 40px;">
+
+    <!-- STATS ROW -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;">
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Total Quotations</div>
+        <div style="font-size:26px;font-weight:700;color:#1e293b;">6</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">This period</div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Under Review</div>
+        <div style="font-size:26px;font-weight:700;color:#f59e0b;">3</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Awaiting comparison</div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Selected</div>
+        <div style="font-size:26px;font-weight:700;color:#10b981;">1</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Approved for PO</div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Total Value</div>
+        <div style="font-size:22px;font-weight:700;color:#B8732F;">LKR 763,400</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">All quotations</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="card" style="margin-bottom:20px;padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:4px;">PR REFERENCE</label>
+          <select id="prFilter" class="form-input" style="width:175px;" onchange="filterQuotations()">
+            <option value="">All PRs</option>
+            <option value="PR-2026-0021">PR-2026-0021</option>
+            <option value="PR-2026-0022">PR-2026-0022</option>
+            <option value="PR-2026-0023">PR-2026-0023</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:4px;">SUPPLIER</label>
+          <select id="supplierFilter" class="form-input" style="width:220px;" onchange="filterQuotations()">
+            <option value="">All Suppliers</option>
+            <option value="Lanka Construction Supplies">Lanka Construction Supplies</option>
+            <option value="Mineral Tech Pvt Ltd">Mineral Tech Pvt Ltd</option>
+            <option value="Pioneer Equipment Co.">Pioneer Equipment Co.</option>
+            <option value="SL Fuel Distributors">SL Fuel Distributors</option>
+            <option value="Akbar Traders">Akbar Traders</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:4px;">STATUS</label>
+          <select id="statusFilter" class="form-input" style="width:160px;" onchange="filterQuotations()">
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Selected">Selected</option>
+            <option value="Not Selected">Not Selected</option>
+            <option value="Under Review">Under Review</option>
+          </select>
+        </div>
+        <div style="margin-top:18px;">
+          <button onclick="resetFilters()" class="btn btn-secondary btn-sm" style="height:36px;">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUOTATIONS TABLE CARD -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:16px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <span style="font-size:14px;font-weight:700;color:#1e293b;">Quotation List</span>
+          <span id="rowCount" style="margin-left:8px;font-size:12px;color:#94a3b8;">6 quotations</span>
+        </div>
+        <button class="btn btn-secondary btn-sm">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
+        </button>
+      </div>
+      <div style="max-height:400px;overflow-y:auto;">
+        <table id="quotationTable">
+          <thead>
+            <tr>
+              <th>Quotation #</th>
+              <th>PR Reference</th>
+              <th>Supplier</th>
+              <th>Quote Date</th>
+              <th>Validity</th>
+              <th>Total Amount</th>
+              <th>Payment Terms</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="quotationBody">
+            <tr data-pr="PR-2026-0021" data-supplier="Lanka Construction Supplies" data-status="Selected">
+              <td><span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b;">QT-2026-0018</span></td>
+              <td><a href="#" style="color:#B8732F;font-weight:600;text-decoration:none;font-size:12px;">PR-2026-0021</a></td>
+              <td style="font-weight:500;">Lanka Construction Supplies</td>
+              <td>2026-06-11</td>
+              <td>2026-06-25</td>
+              <td style="font-weight:600;color:#1e293b;">LKR 186,200</td>
+              <td><span class="badge badge-blue">Credit</span></td>
+              <td><span class="badge badge-green">Selected</span></td>
+              <td>
+                <button onclick="viewQuotation('QT-2026-0018')" class="btn btn-secondary btn-sm">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  View
+                </button>
+              </td>
+            </tr>
+            <tr data-pr="PR-2026-0021" data-supplier="Mineral Tech Pvt Ltd" data-status="Not Selected">
+              <td><span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b;">QT-2026-0017</span></td>
+              <td><a href="#" style="color:#B8732F;font-weight:600;text-decoration:none;font-size:12px;">PR-2026-0021</a></td>
+              <td style="font-weight:500;">Mineral Tech Pvt Ltd</td>
+              <td>2026-06-11</td>
+              <td>2026-06-25</td>
+              <td style="font-weight:600;color:#1e293b;">LKR 198,700</td>
+              <td><span class="badge badge-blue">Credit</span></td>
+              <td><span class="badge badge-red">Not Selected</span></td>
+              <td>
+                <button onclick="viewQuotation('QT-2026-0017')" class="btn btn-secondary btn-sm">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  View
+                </button>
+              </td>
+            </tr>
+            <tr data-pr="PR-2026-0021" data-supplier="Pioneer Equipment Co." data-status="Not Selected">
+              <td><span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b;">QT-2026-0016</span></td>
+              <td><a href="#" style="color:#B8732F;font-weight:600;text-decoration:none;font-size:12px;">PR-2026-0021</a></td>
+              <td style="font-weight:500;">Pioneer Equipment Co.</td>
+              <td>2026-06-12</td>
+              <td>2026-06-26</td>
+              <td style="font-weight:600;color:#1e293b;">LKR 192,400</td>
+              <td><span class="badge badge-gray">Cash</span></td>
+              <td><span class="badge badge-red">Not Selected</span></td>
+              <td>
+                <button onclick="viewQuotation('QT-2026-0016')" class="btn btn-secondary btn-sm">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  View
+                </button>
+              </td>
+            </tr>
+            <tr data-pr="PR-2026-0022" data-supplier="SL Fuel Distributors" data-status="Under Review">
+              <td><span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b;">QT-2026-0015</span></td>
+              <td><a href="#" style="color:#B8732F;font-weight:600;text-decoration:none;font-size:12px;">PR-2026-0022</a></td>
+              <td style="font-weight:500;">SL Fuel Distributors</td>
+              <td>2026-06-12</td>
+              <td>2026-06-30</td>
+              <td style="font-weight:600;color:#1e293b;">LKR 44,500</td>
+              <td><span class="badge badge-gray">Cash</span></td>
+              <td><span class="badge badge-amber">Under Review</span></td>
+              <td>
+                <button onclick="showCompare()" class="btn btn-copper btn-sm">
+                  <svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  Compare
+                </button>
+              </td>
+            </tr>
+            <tr data-pr="PR-2026-0022" data-supplier="Akbar Traders" data-status="Under Review">
+              <td><span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b;">QT-2026-0014</span></td>
+              <td><a href="#" style="color:#B8732F;font-weight:600;text-decoration:none;font-size:12px;">PR-2026-0022</a></td>
+              <td style="font-weight:500;">Akbar Traders</td>
+              <td>2026-06-12</td>
+              <td>2026-06-30</td>
+              <td style="font-weight:600;color:#1e293b;">LKR 43,800</td>
+              <td><span class="badge badge-gray">Cash</span></td>
+              <td><span class="badge badge-amber">Under Review</span></td>
+              <td>
+                <button onclick="showCompare()" class="btn btn-copper btn-sm">
+                  <svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  Compare
+                </button>
+              </td>
+            </tr>
+            <tr data-pr="PR-2026-0023" data-supplier="Lanka Construction Supplies" data-status="Active">
+              <td><span style="font-family:monospace;font-size:12px;font-weight:600;color:#1e293b;">QT-2026-0013</span></td>
+              <td><a href="#" style="color:#B8732F;font-weight:600;text-decoration:none;font-size:12px;">PR-2026-0023</a></td>
+              <td style="font-weight:500;">Lanka Construction Supplies</td>
+              <td>2026-06-13</td>
+              <td>2026-06-27</td>
+              <td style="font-weight:600;color:#1e293b;">LKR 98,000</td>
+              <td><span class="badge badge-blue">Credit</span></td>
+              <td><span class="badge badge-blue">Active</span></td>
+              <td>
+                <button onclick="showCompare()" class="btn btn-copper btn-sm">
+                  <svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  Compare
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:12px 20px;border-top:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+        <span id="footerCount" style="font-size:12px;color:#94a3b8;">Showing 6 of 6 quotations</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-secondary btn-sm" disabled style="opacity:.5;">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            Prev
+          </button>
+          <button class="btn btn-secondary btn-sm" disabled style="opacity:.5;">
+            Next
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUOTATION COMPARISON PANEL -->
+    <div class="compare-panel card" id="comparePanel" style="margin-top:20px;padding:0;overflow:hidden;">
+      <div style="padding:16px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#fffbf5,#fff);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:34px;height:34px;background:#ffedd5;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" fill="none" stroke="#B8732F" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#1e293b;">Quotation Comparison — PR-2026-0022</div>
+            <div style="font-size:12px;color:#94a3b8;">Supply of Diesel Fuel, Safety Helmets &amp; Steel Rebar</div>
+          </div>
+        </div>
+        <button onclick="closeCompare()" style="background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:#94a3b8;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div style="padding:20px;">
+        <!-- Comparison info badges -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <span style="padding:4px 12px;background:#fef3c7;color:#92400e;border-radius:6px;font-size:12px;font-weight:600;">Validity: Until 2026-06-30</span>
+          <span style="padding:4px 12px;background:#dbeafe;color:#1e40af;border-radius:6px;font-size:12px;font-weight:600;">2 Quotations Compared</span>
+          <span style="padding:4px 12px;background:#d1fae5;color:#065f46;border-radius:6px;font-size:12px;font-weight:600;">Lowest: Akbar Traders</span>
+        </div>
+
+        <!-- Comparison table -->
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+              <tr>
+                <th style="background:#f8fafc;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f0;min-width:200px;">Item Description</th>
+                <th style="background:#f8fafc;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:center;border-bottom:2px solid #e2e8f0;">Unit</th>
+                <th style="background:#f8fafc;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:center;border-bottom:2px solid #e2e8f0;">Qty</th>
+                <th style="background:#fff7ed;color:#92400e;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:center;border-bottom:2px solid #fed7aa;border-left:2px solid #fed7aa;">
+                  SL Fuel Distributors
+                  <div style="font-size:10px;color:#94a3b8;font-weight:500;text-transform:none;letter-spacing:0;">QT-2026-0015</div>
+                </th>
+                <th style="background:#f0fdf4;color:#065f46;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:center;border-bottom:2px solid #bbf7d0;border-left:2px solid #bbf7d0;position:relative;">
+                  Akbar Traders
+                  <div style="font-size:10px;color:#94a3b8;font-weight:500;text-transform:none;letter-spacing:0;">QT-2026-0014</div>
+                  <span style="position:absolute;top:8px;right:8px;background:#10b981;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:9999px;letter-spacing:.03em;">LOWEST</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:500;color:#1e293b;">Diesel Fuel</td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;color:#64748b;">Litre</td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;color:#64748b;">200</td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;border-left:2px solid #fed7aa;background:#fffbf5;">
+                  <span style="font-weight:600;color:#1e293b;">LKR 336</span>
+                  <div style="font-size:11px;color:#94a3b8;">= LKR 67,200</div>
+                </td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;border-left:2px solid #bbf7d0;background:#f0fdf4;">
+                  <span style="font-weight:600;color:#065f46;">LKR 330</span>
+                  <div style="font-size:11px;color:#94a3b8;">= LKR 66,000</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:500;color:#1e293b;">Safety Helmet (class A)</td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;color:#64748b;">Pcs</td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;color:#64748b;">10</td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;border-left:2px solid #fed7aa;background:#fffbf5;">
+                  <span style="font-weight:600;color:#1e293b;">LKR 1,450</span>
+                  <div style="font-size:11px;color:#94a3b8;">= LKR 14,500</div>
+                </td>
+                <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;text-align:center;border-left:2px solid #bbf7d0;background:#f0fdf4;">
+                  <span style="font-weight:600;color:#065f46;">LKR 1,380</span>
+                  <div style="font-size:11px;color:#94a3b8;">= LKR 13,800</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:10px 14px;border-bottom:2px solid #e2e8f0;font-weight:500;color:#1e293b;">Steel Rebar 12mm</td>
+                <td style="padding:10px 14px;border-bottom:2px solid #e2e8f0;text-align:center;color:#64748b;">Kg</td>
+                <td style="padding:10px 14px;border-bottom:2px solid #e2e8f0;text-align:center;color:#64748b;">50</td>
+                <td style="padding:10px 14px;border-bottom:2px solid #e2e8f0;text-align:center;border-left:2px solid #fed7aa;background:#fffbf5;">
+                  <span style="font-weight:600;color:#1e293b;">LKR 256</span>
+                  <div style="font-size:11px;color:#94a3b8;">= LKR 12,800</div>
+                </td>
+                <td style="padding:10px 14px;border-bottom:2px solid #e2e8f0;text-align:center;border-left:2px solid #bbf7d0;background:#f0fdf4;">
+                  <span style="font-weight:600;color:#065f46;">LKR 280</span>
+                  <div style="font-size:11px;color:#94a3b8;">= LKR 14,000</div>
+                </td>
+              </tr>
+              <!-- TOTAL ROW -->
+              <tr>
+                <td colspan="3" style="padding:12px 14px;font-weight:700;font-size:13px;color:#1e293b;background:#f8fafc;">
+                  TOTAL AMOUNT
+                </td>
+                <td style="padding:12px 14px;text-align:center;border-left:2px solid #fed7aa;background:#fff7ed;font-weight:700;font-size:15px;color:#9a3412;">
+                  LKR 44,500
+                </td>
+                <td style="padding:12px 14px;text-align:center;border-left:2px solid #bbf7d0;background:#dcfce7;font-weight:700;font-size:15px;color:#065f46;">
+                  LKR 43,800
+                  <div style="font-size:11px;font-weight:600;color:#10b981;margin-top:2px;">
+                    <svg style="display:inline;vertical-align:middle;" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Saves LKR 700
+                  </div>
+                </td>
+              </tr>
+              <!-- DELIVERY ROW -->
+              <tr>
+                <td colspan="3" style="padding:10px 14px;font-size:12px;color:#64748b;background:#f8fafc;font-weight:600;">Delivery Lead Time</td>
+                <td style="padding:10px 14px;text-align:center;border-left:2px solid #fed7aa;background:#fffbf5;font-size:12px;color:#374151;">3 days</td>
+                <td style="padding:10px 14px;text-align:center;border-left:2px solid #bbf7d0;background:#f0fdf4;font-size:12px;color:#374151;">2 days</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="padding:10px 14px;font-size:12px;color:#64748b;background:#f8fafc;font-weight:600;">Payment Terms</td>
+                <td style="padding:10px 14px;text-align:center;border-left:2px solid #fed7aa;background:#fffbf5;font-size:12px;color:#374151;"><span class="badge badge-gray">Cash</span></td>
+                <td style="padding:10px 14px;text-align:center;border-left:2px solid #bbf7d0;background:#f0fdf4;font-size:12px;color:#374151;"><span class="badge badge-gray">Cash</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Analysis note -->
+        <div style="margin-top:16px;padding:12px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;display:flex;gap:10px;align-items:flex-start;">
+          <svg width="16" height="16" fill="none" stroke="#10b981" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div style="font-size:12px;color:#065f46;">
+            <span style="font-weight:700;">Recommendation:</span> Akbar Traders (QT-2026-0014) offers the lowest total at <strong>LKR 43,800</strong>, saving LKR 700 compared to SL Fuel Distributors. Delivery lead time is 1 day shorter. Recommended for selection and PO generation.
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;">
+          <button onclick="closeCompare()" class="btn btn-secondary">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Close Comparison
+          </button>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-secondary">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Print Report
+            </button>
+            <button onclick="selectQuotation()" class="btn btn-copper">
+              <svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              Select Quotation (Akbar Traders)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- VIEW QUOTATION MODAL -->
+<div class="modal-overlay" id="viewQuotationModal">
+  <div class="modal" style="width:620px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <h3 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;" id="viewQtTitle">Quotation Details</h3>
+        <p style="font-size:12px;color:#94a3b8;margin:4px 0 0;" id="viewQtSubtitle"></p>
+      </div>
+      <button onclick="closeViewQuotation()" style="background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:#94a3b8;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="viewQtContent"></div>
+    <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #f1f5f9;padding-top:16px;">
+      <button onclick="closeViewQuotation()" class="btn btn-secondary">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW QUOTATION MODAL -->
+<div class="modal-overlay" id="newQuotationModal">
+  <div class="modal" style="width:660px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <h3 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">New Quotation Request</h3>
+        <p style="font-size:12px;color:#94a3b8;margin:4px 0 0;">Record a new supplier quotation (RFQ)</p>
+      </div>
+      <button onclick="closeNewQuotation()" style="background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:#94a3b8;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form onsubmit="saveQuotation(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label class="form-label">PR Reference <span style="color:#ef4444;">*</span></label>
+          <select class="form-input" required>
+            <option value="">Select PR...</option>
+            <option>PR-2026-0021</option>
+            <option>PR-2026-0022</option>
+            <option>PR-2026-0023</option>
+            <option>PR-2026-0024</option>
+            <option>PR-2026-0025</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Supplier <span style="color:#ef4444;">*</span></label>
+          <select class="form-input" required>
+            <option value="">Select Supplier...</option>
+            <option>Lanka Construction Supplies</option>
+            <option>Mineral Tech Pvt Ltd</option>
+            <option>SL Fuel Distributors</option>
+            <option>Pioneer Equipment Co.</option>
+            <option>Akbar Traders</option>
+            <option>Ceylon Hardware</option>
+            <option>Ratnapura Builders</option>
+            <option>Lanka Cement House</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Quote Date <span style="color:#ef4444;">*</span></label>
+          <input type="date" class="form-input" required>
+        </div>
+        <div>
+          <label class="form-label">Validity Date <span style="color:#ef4444;">*</span></label>
+          <input type="date" class="form-input" required>
+        </div>
+        <div>
+          <label class="form-label">Payment Terms <span style="color:#ef4444;">*</span></label>
+          <select class="form-input" required>
+            <option value="">Select...</option>
+            <option>Cash</option>
+            <option>Credit</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Delivery Lead Time</label>
+          <input type="text" class="form-input" placeholder="e.g. 3 days">
+        </div>
+        <div style="grid-column:1/-1;">
+          <label class="form-label">Notes</label>
+          <textarea class="form-input" rows="2" placeholder="Any additional notes or terms..." style="resize:vertical;"></textarea>
+        </div>
+      </div>
+
+      <!-- Line Items -->
+      <div style="margin-top:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:13px;font-weight:700;color:#1e293b;">Line Items</span>
+          <button type="button" onclick="addQuoteLine()" class="btn btn-secondary btn-sm">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Item
+          </button>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+          <table class="line-table" id="quoteLineTable">
+            <thead>
+              <tr>
+                <th style="width:40%;">Item</th>
+                <th style="width:15%;text-align:center;">Qty</th>
+                <th style="width:20%;text-align:center;">Unit Price (LKR)</th>
+                <th style="width:20%;">Remarks</th>
+                <th style="width:5%;"></th>
+              </tr>
+            </thead>
+            <tbody id="quoteLineBody">
+              <tr>
+                <td>
+                  <select class="form-input" style="font-size:12px;">
+                    <option value="">Select item...</option>
+                    <option>Diesel Fuel</option>
+                    <option>Safety Helmet (class A)</option>
+                    <option>Steel Rebar 12mm</option>
+                    <option>Cement (50kg bag)</option>
+                    <option>Engine Oil 15W-40</option>
+                    <option>Wire Rope 12mm</option>
+                  </select>
+                </td>
+                <td><input type="number" class="form-input" style="font-size:12px;text-align:center;" placeholder="0" min="1"></td>
+                <td><input type="number" class="form-input" style="font-size:12px;text-align:center;" placeholder="0.00" min="0" step="0.01"></td>
+                <td><input type="text" class="form-input" style="font-size:12px;" placeholder="Remarks"></td>
+                <td style="text-align:center;">
+                  <button type="button" onclick="removeQuoteLine(this)" style="background:none;border:none;cursor:pointer;color:#ef4444;padding:2px;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #f1f5f9;padding-top:16px;">
+        <button type="button" onclick="closeNewQuotation()" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-copper">
+          <svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Save Quotation
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+var QUOTATIONS = {
+  'QT-2026-0018': {pr:'PR-2026-0021', supplier:'Lanka Construction Supplies', date:'2026-06-11', validity:'2026-06-25', amount:'LKR 186,200', terms:'Credit', status:'Selected'},
+  'QT-2026-0017': {pr:'PR-2026-0021', supplier:'Mineral Tech Pvt Ltd', date:'2026-06-11', validity:'2026-06-25', amount:'LKR 198,700', terms:'Credit', status:'Not Selected'},
+  'QT-2026-0016': {pr:'PR-2026-0021', supplier:'Pioneer Equipment Co.', date:'2026-06-12', validity:'2026-06-26', amount:'LKR 192,400', terms:'Cash', status:'Not Selected'},
+};
+
+function openNewQuotation(){document.getElementById('newQuotationModal').classList.add('open');}
+function closeNewQuotation(){document.getElementById('newQuotationModal').classList.remove('open');}
+
+function saveQuotation(e){
+  e.preventDefault();
+  closeNewQuotation();
+  alert('Quotation saved successfully!');
+}
+
+function addQuoteLine(){
+  var tbody = document.getElementById('quoteLineBody');
+  var tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><select class="form-input" style="font-size:12px;"><option value="">Select item...</option>' +
+    '<option>Diesel Fuel</option><option>Safety Helmet (class A)</option><option>Steel Rebar 12mm</option>' +
+    '<option>Cement (50kg bag)</option><option>Engine Oil 15W-40</option><option>Wire Rope 12mm</option>' +
+    '</select></td>' +
+    '<td><input type="number" class="form-input" style="font-size:12px;text-align:center;" placeholder="0" min="1"></td>' +
+    '<td><input type="number" class="form-input" style="font-size:12px;text-align:center;" placeholder="0.00" min="0" step="0.01"></td>' +
+    '<td><input type="text" class="form-input" style="font-size:12px;" placeholder="Remarks"></td>' +
+    '<td style="text-align:center;"><button type="button" onclick="removeQuoteLine(this)" style="background:none;border:none;cursor:pointer;color:#ef4444;padding:2px;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>';
+  tbody.appendChild(tr);
+}
+
+function removeQuoteLine(btn){
+  var tbody = document.getElementById('quoteLineBody');
+  if(tbody.rows.length > 1){btn.closest('tr').remove();}
+}
+
+function viewQuotation(code){
+  var q = QUOTATIONS[code];
+  if(!q) return;
+  document.getElementById('viewQtTitle').textContent = code;
+  document.getElementById('viewQtSubtitle').textContent = q.pr + ' — ' + q.supplier;
+  var statusMap = {
+    'Selected':'<span class="badge badge-green">Selected</span>',
+    'Not Selected':'<span class="badge badge-red">Not Selected</span>',
+    'Under Review':'<span class="badge badge-amber">Under Review</span>',
+    'Active':'<span class="badge badge-blue">Active</span>',
+  };
+  var termsMap = {
+    'Credit':'<span class="badge badge-blue">Credit</span>',
+    'Cash':'<span class="badge badge-gray">Cash</span>',
+  };
+  document.getElementById('viewQtContent').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">' +
+    qrow('Quotation #','<span style="font-family:monospace;font-weight:700;">'+code+'</span>') +
+    qrow('Status', statusMap[q.status]||q.status) +
+    qrow('PR Reference','<a href="#" style="color:#B8732F;font-weight:600;">'+q.pr+'</a>') +
+    qrow('Supplier', q.supplier) +
+    qrow('Quote Date', q.date) +
+    qrow('Validity Date', q.validity) +
+    qrow('Total Amount','<span style="font-weight:700;font-size:15px;color:#1e293b;">'+q.amount+'</span>') +
+    qrow('Payment Terms', termsMap[q.terms]||q.terms) +
+    '</div>';
+  document.getElementById('viewQuotationModal').classList.add('open');
+}
+
+function qrow(label, value){
+  return '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;">' +
+    '<div style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;">'+label+'</div>' +
+    '<div style="font-size:13px;color:#1e293b;">'+value+'</div></div>';
+}
+
+function closeViewQuotation(){document.getElementById('viewQuotationModal').classList.remove('open');}
+
+function showCompare(){
+  var panel = document.getElementById('comparePanel');
+  panel.classList.add('open');
+  panel.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function closeCompare(){document.getElementById('comparePanel').classList.remove('open');}
+
+function selectQuotation(){
+  if(confirm('Select Akbar Traders (QT-2026-0014) and proceed to generate Purchase Order?')){
+    closeCompare();
+    alert('Quotation QT-2026-0014 selected. Ready to generate Purchase Order.');
+  }
+}
+
+function filterQuotations(){
+  var pr = document.getElementById('prFilter').value;
+  var supplier = document.getElementById('supplierFilter').value;
+  var status = document.getElementById('statusFilter').value;
+  var rows = document.querySelectorAll('#quotationBody tr');
+  var visible = 0;
+  rows.forEach(function(tr){
+    var matchPr = !pr || tr.dataset.pr === pr;
+    var matchSupplier = !supplier || tr.dataset.supplier === supplier;
+    var matchStatus = !status || tr.dataset.status === status;
+    var show = matchPr && matchSupplier && matchStatus;
+    tr.style.display = show ? '' : 'none';
+    if(show) visible++;
+  });
+  document.getElementById('rowCount').textContent = visible + ' quotation' + (visible!==1?'s':'');
+  document.getElementById('footerCount').textContent = 'Showing '+visible+' of 6 quotations';
+}
+
+function resetFilters(){
+  document.getElementById('prFilter').value='';
+  document.getElementById('supplierFilter').value='';
+  document.getElementById('statusFilter').value='';
+  filterQuotations();
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(function(overlay){
+  overlay.addEventListener('click', function(e){
+    if(e.target===overlay){overlay.classList.remove('open');}
+  });
+});
+</script>
+</body>
+</html>

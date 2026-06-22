@@ -32,4 +32,13 @@ public interface PlatformApi {
 
     /** Returns the configured direct purchase threshold (amount above which a PR+PO flow is required). */
     BigDecimal getDirectPurchaseThreshold();
+
+    /** EPF employee contribution rate as a percentage (e.g. 8.0 for 8%). */
+    double getEpfEmployeeRate();
+
+    /** EPF employer contribution rate as a percentage (e.g. 12.0 for 12%). */
+    double getEpfEmployerRate();
+
+    /** ETF employer contribution rate as a percentage (e.g. 3.0 for 3%). */
+    double getEtfRate();
 }

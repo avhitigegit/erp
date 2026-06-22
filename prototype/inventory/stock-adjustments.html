@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Adjustments — R&amp;M ERP</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+    .badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+    .badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+    .badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+    .badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+    .badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+    .badge-gray{background:#f1f5f9;color:#475569;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+    select.form-input{appearance:auto;}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+    /* page layout */
+    #main-content{margin-left:240px;padding:24px;}
+    .topbar{margin:-24px -24px 24px -24px;}
+    .topbar-left{display:flex;flex-direction:column;justify-content:center;}
+    .topbar-title{font-size:15px;font-weight:700;color:#1e293b;}
+    .topbar-sub{font-size:12px;color:#94a3b8;margin-top:1px;}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+
+    /* stats */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+    .stat-card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 20px;}
+    .stat-label{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+    .stat-value{font-size:22px;font-weight:700;color:#1e293b;}
+    .stat-sub{font-size:11px;color:#94a3b8;margin-top:2px;}
+
+    /* info banner */
+    .info-banner{display:flex;align-items:flex-start;gap:12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#92400e;}
+    .info-banner-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+
+    /* table scroll */
+    .table-scroll{max-height:450px;overflow-y:auto;}
+
+    /* modal internals */
+    .modal-wide{width:700px;}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .modal-title{font-size:16px;font-weight:700;color:#1e293b;margin:0;}
+    .modal-close{background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0;}
+    .modal-close:hover{color:#475569;}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;}
+    .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+    .form-group{margin-bottom:14px;}
+    .divider{border:none;border-top:1px solid #e2e8f0;margin:18px 0;}
+    .section-label{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+    .line-items-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px;}
+    .line-items-table th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    .line-items-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9;}
+    .line-items-table input,.line-items-table select{padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:12.5px;color:#1e293b;width:100%;outline:none;background:#fff;}
+    .line-items-table input:focus,.line-items-table select:focus{border-color:#B8732F;}
+    .add-line-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#B8732F;background:none;border:none;cursor:pointer;padding:2px 0;margin-bottom:10px;}
+    .add-line-btn:hover{color:#9e612a;}
+    .remove-row-btn{background:none;border:none;cursor:pointer;color:#ef4444;font-size:16px;padding:2px 6px;border-radius:4px;line-height:1;}
+    .remove-row-btn:hover{background:#fee2e2;}
+    .note-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-top:6px;}
+
+    /* negative impact */
+    .impact-neg{color:#ef4444;font-weight:600;}
+
+    /* detail grid */
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:13px;}
+    .detail-lbl{color:#94a3b8;font-weight:600;font-size:11px;text-transform:uppercase;display:block;margin-bottom:3px;}
+  </style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('adjustments','../');</script>
+
+<div id="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Stock Adjustments</div>
+      <div class="topbar-sub">Adjust stock levels &mdash; requires Finance Manager approval</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-copper" onclick="openCreateModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Adjustment
+      </button>
+    </div>
+  </div>
+
+  <!-- Info banner -->
+  <div class="info-banner">
+    <div class="info-banner-icon">&#9888;</div>
+    <div>
+      <strong>Stock adjustments require Finance Manager approval before stock levels are updated.</strong>
+      Submitted adjustments will remain in <em>Pending Approval</em> status until a Finance Manager reviews and approves them.
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Adjustments</div>
+      <div class="stat-value">4</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Approval</div>
+      <div class="stat-value" style="color:#92400e;">1</div>
+      <div class="stat-sub">Awaiting Finance Manager</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Approved</div>
+      <div class="stat-value" style="color:#065f46;">3</div>
+      <div class="stat-sub">Stock updated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Impact</div>
+      <div class="stat-value impact-neg">-LKR 27,050</div>
+      <div class="stat-sub">Net stock write-down</div>
+    </div>
+  </div>
+
+  <!-- Adjustments table -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="font-size:14px;font-weight:700;color:#1e293b;">Adjustment History</div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ADJ #</th>
+            <th>Date</th>
+            <th>Store</th>
+            <th>Reason Code</th>
+            <th>Items</th>
+            <th>Total Impact</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ADJ-2026-0004</strong></td>
+            <td>2026-06-12</td>
+            <td>Ratnapura Site A</td>
+            <td>Count Correction</td>
+            <td>2 items</td>
+            <td class="impact-neg">-LKR 8,500</td>
+            <td><span class="badge badge-amber">Pending Approval</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('ADJ-2026-0004')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>ADJ-2026-0003</strong></td>
+            <td>2026-06-08</td>
+            <td>Head Office Store</td>
+            <td>Damage</td>
+            <td>1 item</td>
+            <td class="impact-neg">-LKR 3,750</td>
+            <td><span class="badge badge-green">Approved</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('ADJ-2026-0003')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>ADJ-2026-0002</strong></td>
+            <td>2026-06-01</td>
+            <td>Head Office Store</td>
+            <td>Expiry</td>
+            <td>3 items</td>
+            <td class="impact-neg">-LKR 12,000</td>
+            <td><span class="badge badge-green">Approved</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('ADJ-2026-0002')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>ADJ-2026-0001</strong></td>
+            <td>2026-05-20</td>
+            <td>Ratnapura Site A</td>
+            <td>Loss</td>
+            <td>1 item</td>
+            <td class="impact-neg">-LKR 2,800</td>
+            <td><span class="badge badge-green">Approved</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('ADJ-2026-0001')">View</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /#main-content -->
+
+<!-- ===== CREATE ADJUSTMENT MODAL ===== -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title">New Stock Adjustment</div>
+      <button class="modal-close" onclick="closeCreateModal()">&times;</button>
+    </div>
+
+    <div class="form-grid-2">
+      <div>
+        <label class="form-label">Store</label>
+        <select class="form-input" id="adjStore">
+          <option value="">Select store...</option>
+          <option value="head">Head Office Store</option>
+          <option value="ratnapura">Ratnapura Site A</option>
+          <option value="balangoda">Balangoda Site</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Adjustment Date</label>
+        <input type="date" class="form-input" id="adjDate" value="2026-06-15" />
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div>
+        <label class="form-label">Reason Code</label>
+        <select class="form-input" id="adjReasonCode">
+          <option value="">Select reason...</option>
+          <option value="Damage">Damage</option>
+          <option value="Loss">Loss</option>
+          <option value="Count Correction">Count Correction</option>
+          <option value="Expiry">Expiry</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1;">
+        <label class="form-label">Reason Detail</label>
+        <textarea class="form-input" id="adjReasonDetail" rows="2" placeholder="Describe the reason for this adjustment..."></textarea>
+      </div>
+    </div>
+
+    <hr class="divider" />
+    <div class="section-label">Line Items</div>
+
+    <div style="overflow-x:auto;">
+      <table class="line-items-table">
+        <thead>
+          <tr>
+            <th style="min-width:190px;">Item</th>
+            <th style="min-width:110px;">Current Qty</th>
+            <th style="min-width:110px;">Qty Change</th>
+            <th style="min-width:120px;">Unit Cost (LKR)</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="adjLineItemsBody">
+          <!-- seeded by JS with Portland Cement pre-fill -->
+        </tbody>
+      </table>
+    </div>
+
+    <button class="add-line-btn" onclick="addAdjLine()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Item
+    </button>
+
+    <div class="note-box">
+      &#9888; <strong>Note:</strong> Adjustment will be submitted for Finance Manager approval. Stock levels will not change until the adjustment is approved.
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-copper" onclick="submitAdjustment()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Submit for Approval
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIEW ADJUSTMENT MODAL ===== -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="viewModalTitle">Adjustment Details</div>
+      <button class="modal-close" onclick="closeViewModal()">&times;</button>
+    </div>
+    <div id="viewModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---- Item catalogue ---- */
+  var ADJ_ITEMS = [
+    { value: 'cement',  label: 'Portland Cement 50kg',       currentQty: 48, cost: 1250 },
+    { value: 'rebar',   label: 'Steel Rebar 12mm (per ton)', currentQty: 12, cost: 4200 },
+    { value: 'sand',    label: 'River Sand (per m³)',    currentQty: 20, cost: 3800 },
+    { value: 'bricks',  label: 'Clay Bricks (each)',          currentQty: 850,cost: 18   },
+    { value: 'paint',   label: 'Interior Paint 4L',           currentQty: 30, cost: 2100 },
+    { value: 'pipe',    label: 'PVC Pipe 4-inch (per m)',     currentQty: 55, cost: 680  },
+    { value: 'diesel',  label: 'Diesel Fuel (litres)',        currentQty: 400,cost: 390  },
+    { value: 'gloves',  label: 'Safety Gloves (pair)',        currentQty: 60, cost: 280  },
+  ];
+
+  var adjLineCounter = 0;
+
+  function adjItemOptions(selectedVal) {
+    var html = '<option value="">Select item...</option>';
+    ADJ_ITEMS.forEach(function(item) {
+      html += '<option value="' + item.value + '"' + (item.value === selectedVal ? ' selected' : '') + '>' + item.label + '</option>';
+    });
+    return html;
+  }
+
+  function addAdjLine(selectedVal, currentQty, qtyChange, cost) {
+    adjLineCounter++;
+    var id = 'adjline-' + adjLineCounter;
+    var tbody = document.getElementById('adjLineItemsBody');
+    var tr = document.createElement('tr');
+    tr.id = id;
+    tr.innerHTML =
+      '<td><select onchange="fillAdjItem(this)">' + adjItemOptions(selectedVal || '') + '</select></td>' +
+      '<td><input type="number" readonly style="background:#f8fafc;" value="' + (currentQty !== undefined ? currentQty : '') + '" placeholder="—" /></td>' +
+      '<td><input type="number" step="1" value="' + (qtyChange !== undefined ? qtyChange : '') + '" placeholder="+/- qty" /></td>' +
+      '<td><input type="number" min="0" step="0.01" value="' + (cost !== undefined ? cost : '') + '" placeholder="Cost" /></td>' +
+      '<td><button class="remove-row-btn" onclick="removeAdjRow(\'' + id + '\')" title="Remove">&#x2715;</button></td>';
+    tbody.appendChild(tr);
+  }
+
+  function fillAdjItem(selectEl) {
+    var row = selectEl.closest('tr');
+    var inputs = row.querySelectorAll('input');
+    var val = selectEl.value;
+    var found = ADJ_ITEMS.find(function(i){ return i.value === val; });
+    if (found) {
+      inputs[0].value = found.currentQty; // current qty (readonly)
+      inputs[2].value = found.cost;       // unit cost
+    } else {
+      inputs[0].value = '';
+      inputs[2].value = '';
+    }
+  }
+
+  function removeAdjRow(id) {
+    var row = document.getElementById(id);
+    if (row) row.remove();
+  }
+
+  function openCreateModal() {
+    document.getElementById('adjStore').value        = '';
+    document.getElementById('adjReasonCode').value   = '';
+    document.getElementById('adjReasonDetail').value = '';
+    document.getElementById('adjLineItemsBody').innerHTML = '';
+    adjLineCounter = 0;
+    // pre-fill one row: Portland Cement 50kg, Current: 48, Change: -3
+    addAdjLine('cement', 48, -3, 1250);
+    document.getElementById('createModal').classList.add('open');
+  }
+
+  function closeCreateModal() {
+    document.getElementById('createModal').classList.remove('open');
+  }
+
+  function submitAdjustment() {
+    var store  = document.getElementById('adjStore').value;
+    var reason = document.getElementById('adjReasonCode').value;
+    if (!store) { alert('Please select a store.'); return; }
+    if (!reason) { alert('Please select a reason code.'); return; }
+    alert('Adjustment submitted for Finance Manager approval. (Prototype — no data saved)');
+    closeCreateModal();
+  }
+
+  /* ---- View modal data ---- */
+  var VIEW_DATA = {
+    'ADJ-2026-0004': {
+      date:'2026-06-12', store:'Ratnapura Site A', reasonCode:'Count Correction',
+      reasonDetail:'Physical count found discrepancy in cement and rebar stock during routine audit.',
+      status:'Pending Approval', impact:'-LKR 8,500',
+      items:[
+        {name:'Portland Cement 50kg', currentQty:48, qtyChange:-3, cost:1250},
+        {name:'Steel Rebar 12mm (per ton)', currentQty:12, qtyChange:-1, cost:4200},
+      ]
+    },
+    'ADJ-2026-0003': {
+      date:'2026-06-08', store:'Head Office Store', reasonCode:'Damage',
+      reasonDetail:'Three cans of interior paint damaged due to improper storage. Total 3 units written off.',
+      status:'Approved', impact:'-LKR 3,750',
+      items:[
+        {name:'Interior Paint 4L', currentQty:33, qtyChange:-3, cost:1250},
+      ]
+    },
+    'ADJ-2026-0002': {
+      date:'2026-06-01', store:'Head Office Store', reasonCode:'Expiry',
+      reasonDetail:'Batch of safety gloves and diesel fuel past recommended usage date. Written off per safety policy.',
+      status:'Approved', impact:'-LKR 12,000',
+      items:[
+        {name:'Safety Gloves (pair)', currentQty:65, qtyChange:-10, cost:280},
+        {name:'Diesel Fuel (litres)', currentQty:420, qtyChange:-20, cost:390},
+        {name:'Interior Paint 4L', currentQty:36, qtyChange:-2, cost:2100},
+      ]
+    },
+    'ADJ-2026-0001': {
+      date:'2026-05-20', store:'Ratnapura Site A', reasonCode:'Loss',
+      reasonDetail:'PVC pipe missing from site store after weekend. Suspected theft. Security notified.',
+      status:'Approved', impact:'-LKR 2,800',
+      items:[
+        {name:'PVC Pipe 4-inch (per m)', currentQty:59, qtyChange:-4, cost:700},
+      ]
+    },
+  };
+
+  function openViewModal(adj) {
+    var d = VIEW_DATA[adj];
+    if (!d) return;
+    document.getElementById('viewModalTitle').textContent = adj + ' — Adjustment Details';
+
+    var statusBadge = d.status === 'Approved'
+      ? '<span class="badge badge-green">Approved</span>'
+      : '<span class="badge badge-amber">Pending Approval</span>';
+
+    var rows = d.items.map(function(i) {
+      var impact = i.qtyChange * i.cost;
+      var impactStr = (impact < 0 ? '-LKR ' + Math.abs(impact).toLocaleString() : '+LKR ' + impact.toLocaleString());
+      var impactStyle = impact < 0 ? 'color:#ef4444;font-weight:600;' : 'color:#10b981;font-weight:600;';
+      var changeStyle = i.qtyChange < 0 ? 'color:#ef4444;font-weight:600;' : 'color:#10b981;font-weight:600;';
+      return '<tr>' +
+        '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">' + i.name + '</td>' +
+        '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">' + i.currentQty + '</td>' +
+        '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;' + changeStyle + '">' + (i.qtyChange > 0 ? '+' : '') + i.qtyChange + '</td>' +
+        '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">LKR ' + i.cost.toLocaleString() + '</td>' +
+        '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;' + impactStyle + '">' + impactStr + '</td>' +
+        '</tr>';
+    }).join('');
+
+    document.getElementById('viewModalBody').innerHTML =
+      '<div class="detail-grid">' +
+        '<div><span class="detail-lbl">Date</span><span style="color:#1e293b;">' + d.date + '</span></div>' +
+        '<div><span class="detail-lbl">Status</span>' + statusBadge + '</div>' +
+        '<div><span class="detail-lbl">Store</span><span style="color:#1e293b;">' + d.store + '</span></div>' +
+        '<div><span class="detail-lbl">Reason Code</span><span style="color:#1e293b;">' + d.reasonCode + '</span></div>' +
+        '<div style="grid-column:1/-1;"><span class="detail-lbl">Reason Detail</span><span style="color:#374151;">' + d.reasonDetail + '</span></div>' +
+        '<div><span class="detail-lbl">Total Impact</span><span class="impact-neg">' + d.impact + '</span></div>' +
+      '</div>' +
+      '<hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />' +
+      '<div class="section-label">Line Items</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px;">' +
+        '<thead><tr>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Item</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Current Qty</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Qty Change</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Unit Cost</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Impact</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>';
+
+    document.getElementById('viewModal').classList.add('open');
+  }
+
+  function closeViewModal() {
+    document.getElementById('viewModal').classList.remove('open');
+  }
+
+  /* close on overlay click */
+  document.getElementById('createModal').addEventListener('click', function(e){ if (e.target === this) closeCreateModal(); });
+  document.getElementById('viewModal').addEventListener('click',   function(e){ if (e.target === this) closeViewModal(); });
+</script>
+</body>
+</html>

@@ -1,10 +1,15 @@
 package com.erp.finance.web;
 
+import com.erp.finance.application.FinanceDashboardService;
 import com.erp.finance.application.PettyCashService;
 import com.erp.finance.web.dto.*;
+import com.erp.platform.api.ExcelExportService;
+import com.erp.platform.api.PlatformApi;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,7 +19,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PettyCashController {
 
-    private final PettyCashService service;
+    private final PettyCashService       service;
+    private final FinanceDashboardService dashboardService;
+    private final ExcelExportService     excelExportService;
+    private final PlatformApi           platformApi;
 
     // ── Floats ─────────────────────────────────────────────────────────────────
 
@@ -66,5 +74,17 @@ public class PettyCashController {
     public ReplenishmentDto completeReplenishment(@PathVariable UUID id,
                                                    @Valid @RequestBody CompleteReplenishmentRequest request) {
         return service.completeReplenishment(id, request);
+    }
+
+    @GetMapping("/finance/petty-cash/vouchers/export")
+    public ResponseEntity<byte[]> exportVouchers() {
+        UUID companyId = platformApi.getCurrentCompanyId();
+        List<String> headers = List.of("Voucher No", "Date", "Payee", "Amount", "Status");
+        List<List<Object>> rows = dashboardService.getVouchersForExport(companyId);
+        byte[] data = excelExportService.export("Petty Cash Vouchers", headers, rows);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"petty-cash-vouchers.xlsx\"")
+                .body(data);
     }
 }

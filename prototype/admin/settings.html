@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Settings — R&amp;M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* Page layout */
+.main-content{margin-left:240px;padding:0;}
+.page-body{padding:24px 28px;display:flex;flex-direction:column;gap:20px;}
+
+/* Section card */
+.section-card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;}
+.section-header{padding:16px 22px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;}
+.section-header-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.section-header-title{font-size:14px;font-weight:700;color:#1e293b;}
+.section-header-sub{font-size:12px;color:#94a3b8;margin-top:1px;}
+.section-body{padding:20px 22px;}
+.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.settings-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.section-footer{padding:14px 22px;border-top:1px solid #f1f5f9;background:#fafafa;display:flex;align-items:center;justify-content:space-between;}
+.note-box{background:#fef3c7;border:1px solid #fde68a;border-radius:7px;padding:9px 14px;font-size:12px;color:#78350f;display:flex;align-items:flex-start;gap:8px;}
+
+/* Toggle switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0;}
+.toggle-label{font-size:13.5px;font-weight:600;color:#374151;}
+.toggle-desc{font-size:12px;color:#94a3b8;margin-top:2px;}
+.toggle-switch{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#cbd5e1;border-radius:24px;transition:.2s;}
+.toggle-slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+.toggle-switch input:checked + .toggle-slider{background:#10b981;}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(18px);}
+.toggle-switch input:disabled + .toggle-slider{opacity:.5;cursor:not-allowed;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:28px;background:#1e293b;color:#f1f5f9;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:200;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;display:flex;align-items:center;gap:8px;}
+.toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('settings','../');</script>
+
+<div class="main-content" id="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:#1e293b;">System Settings</div>
+      <div style="font-size:12px;color:#94a3b8;">Global configuration parameters</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="badge badge-amber">System Administrator</span>
+    </div>
+  </div>
+
+  <!-- Page body -->
+  <div class="page-body">
+
+    <!-- Section 1: Payroll & Statutory -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-header-icon" style="background:#fef3c7;">💰</div>
+        <div>
+          <div class="section-header-title">Payroll &amp; Statutory</div>
+          <div class="section-header-sub">EPF and ETF contribution rates</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="settings-grid">
+          <div>
+            <label class="form-label">EPF Employee Rate (%)</label>
+            <div style="position:relative;">
+              <input class="form-input" type="number" id="epfEmployee" value="8.00" min="0" max="100" step="0.01" style="padding-right:36px;">
+              <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;font-weight:600;">%</span>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">EPF Employer Rate (%)</label>
+            <div style="position:relative;">
+              <input class="form-input" type="number" id="epfEmployer" value="12.00" min="0" max="100" step="0.01" style="padding-right:36px;">
+              <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;font-weight:600;">%</span>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">ETF Rate (%)</label>
+            <div style="position:relative;">
+              <input class="form-input" type="number" id="etfRate" value="3.00" min="0" max="100" step="0.01" style="padding-right:36px;">
+              <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;font-weight:600;">%</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;" class="note-box">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          EPF contributions: Employee contributes 8%, Employer contributes 12% of gross salary. ETF is paid entirely by the employer. Rates are governed by the EPF Act and ETF Act of Sri Lanka.
+        </div>
+      </div>
+      <div class="section-footer">
+        <span style="font-size:12px;color:#94a3b8;">Last updated: Jan 1, 2026</span>
+        <button class="btn btn-copper" onclick="saveSection('Payroll Settings')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Payroll Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Procurement Thresholds -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-header-icon" style="background:#dbeafe;">📋</div>
+        <div>
+          <div class="section-header-title">Procurement Thresholds</div>
+          <div class="section-header-sub">Purchase limits and workflow triggers</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="settings-grid-2" style="margin-bottom:16px;">
+          <div>
+            <label class="form-label">Direct Purchase Threshold (Rs)</label>
+            <div style="position:relative;">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;font-weight:600;">Rs</span>
+              <input class="form-input" type="number" id="directPurchaseThreshold" value="25000" min="0" step="1000" style="padding-left:38px;">
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Petty Cash Float Limit (Rs)</label>
+            <div style="position:relative;">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;font-weight:600;">Rs</span>
+              <input class="form-input" type="number" id="pettyCashLimit" value="50000" min="0" step="1000" style="padding-left:38px;">
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Orders above this amount require a PR &rarr; Quotation &rarr; PO workflow. Purchases at or below this threshold may be processed as direct purchases.
+        </div>
+      </div>
+      <div class="section-footer">
+        <span style="font-size:12px;color:#94a3b8;">Last updated: Mar 15, 2026</span>
+        <button class="btn btn-copper" onclick="saveSection('Procurement Settings')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Procurement Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Finance -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-header-icon" style="background:#d1fae5;">📊</div>
+        <div>
+          <div class="section-header-title">Finance</div>
+          <div class="section-header-sub">Financial year and currency configuration</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="settings-grid-2">
+          <div>
+            <label class="form-label">Financial Year Start Month</label>
+            <select class="form-input" id="fyStartMonth">
+              <option value="1" selected>January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Default Currency</label>
+            <div style="position:relative;">
+              <input class="form-input" type="text" value="LKR — Sri Lankan Rupee" readonly
+                style="background:#f8fafc;color:#64748b;cursor:not-allowed;">
+              <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);">
+                <svg width="13" height="13" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+            </div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Currency is locked. Contact support to change.</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-footer">
+        <span style="font-size:12px;color:#94a3b8;">Last updated: Jan 1, 2026</span>
+        <button class="btn btn-copper" onclick="saveSection('Finance Settings')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Finance Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 4: Document Sequences -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-header-icon" style="background:#ede9fe;">🔢</div>
+        <div>
+          <div class="section-header-title">Document Sequences</div>
+          <div class="section-header-sub">Auto-increment numbering for all document types</div>
+        </div>
+      </div>
+      <div class="section-body" style="padding-top:0;">
+        <div style="border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Document Type</th>
+                <th>Prefix</th>
+                <th>Next Number</th>
+                <th>Year Reset</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span style="font-weight:600;color:#1e293b;">PURCHASE_REQUISITION</span></td>
+                <td><span class="badge badge-blue">PR</span></td>
+                <td>
+                  <input type="number" value="24" min="1"
+                    style="width:72px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;text-align:center;">
+                </td>
+                <td><span class="badge badge-green">Yes</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:600;color:#1e293b;">PURCHASE_ORDER</span></td>
+                <td><span class="badge badge-blue">PO</span></td>
+                <td>
+                  <input type="number" value="16" min="1"
+                    style="width:72px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;text-align:center;">
+                </td>
+                <td><span class="badge badge-green">Yes</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:600;color:#1e293b;">GOODS_RECEIPT_NOTE</span></td>
+                <td><span class="badge badge-orange">GRN</span></td>
+                <td>
+                  <input type="number" value="32" min="1"
+                    style="width:72px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;text-align:center;">
+                </td>
+                <td><span class="badge badge-green">Yes</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:600;color:#1e293b;">ISSUE_NOTE</span></td>
+                <td><span class="badge badge-purple">ISN</span></td>
+                <td>
+                  <input type="number" value="20" min="1"
+                    style="width:72px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;text-align:center;">
+                </td>
+                <td><span class="badge badge-green">Yes</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:600;color:#1e293b;">PETTY_CASH_VOUCHER</span></td>
+                <td><span class="badge badge-amber">PCH</span></td>
+                <td>
+                  <input type="number" value="13" min="1"
+                    style="width:72px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;text-align:center;">
+                </td>
+                <td><span class="badge badge-green">Yes</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:600;color:#1e293b;">PAYROLL_RUN</span></td>
+                <td><span class="badge badge-gray">PAY</span></td>
+                <td>
+                  <input type="number" value="6" min="1"
+                    style="width:72px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;text-align:center;">
+                </td>
+                <td><span class="badge badge-green">Yes</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;" class="note-box">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Sequences auto-reset each year. Editing next numbers will affect the next document generated. Use caution to avoid duplicate document numbers.
+        </div>
+      </div>
+      <div class="section-footer">
+        <span style="font-size:12px;color:#94a3b8;">Current year: 2026</span>
+        <button class="btn btn-copper" onclick="saveSection('Document Sequence Settings')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Sequences
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 5: Notifications -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-header-icon" style="background:#f1f5f9;">🔔</div>
+        <div>
+          <div class="section-header-title">Notifications</div>
+          <div class="section-header-sub">Configure system alert channels</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <!-- Email toggle -->
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Email Notifications</div>
+            <div class="toggle-desc">Send approval requests, alerts, and reports via email</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="emailToggle" checked onchange="handleToggle(this,'Email Notifications')">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <!-- SMS toggle (disabled) -->
+        <div class="toggle-row" style="opacity:.65;">
+          <div>
+            <div class="toggle-label">SMS Notifications</div>
+            <div class="toggle-desc" style="color:#ef4444;font-weight:500;">SMS provider not configured &mdash; contact your system administrator to enable</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="smsToggle" disabled>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="section-footer">
+        <span style="font-size:12px;color:#94a3b8;">Additional channels can be added by configuring providers in the integration settings.</span>
+        <button class="btn btn-copper" onclick="saveSection('Notification Settings')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Notification Settings
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /.page-body -->
+</div><!-- /.main-content -->
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg width="15" height="15" fill="none" stroke="#10b981" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+function saveSection(label) {
+  showToast(label + ' saved successfully.');
+}
+function handleToggle(el, label) {
+  if (el.checked) {
+    showToast(label + ' enabled.');
+  } else {
+    showToast(label + ' disabled.');
+  }
+}
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  var m = document.getElementById('toastMsg');
+  m.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+</script>
+</body>
+</html>

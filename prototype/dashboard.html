@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* Dashboard specific */
+.main-content{margin-left:240px;padding:0;}
+.page-body{padding:24px 28px;}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;display:flex;flex-direction:column;gap:8px;}
+.stat-card-label{font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;}
+.stat-card-value{font-size:22px;font-weight:700;color:#1e293b;line-height:1.2;}
+.stat-card-sub{font-size:12px;color:#94a3b8;}
+
+/* Charts rows */
+.charts-row{display:grid;gap:16px;margin-bottom:24px;}
+.charts-row-1{grid-template-columns:2fr 1fr;}
+.charts-row-2{grid-template-columns:3fr 2fr;}
+.bottom-row{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:24px;}
+
+.card-title{font-size:14px;font-weight:700;color:#1e293b;margin:0 0 16px 0;}
+.card-subtitle{font-size:12px;color:#94a3b8;margin-left:6px;font-weight:400;}
+
+/* Activity list */
+.activity-list{display:flex;flex-direction:column;gap:10px;max-height:200px;overflow-y:auto;}
+.activity-item{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:#f8fafc;border-left:3px solid #B8732F;}
+.activity-item-text{font-size:13px;color:#374151;line-height:1.4;}
+.activity-item-time{font-size:11px;color:#94a3b8;margin-top:2px;}
+</style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+
+<div class="main-content">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#1e293b;">Management Dashboard</div>
+        <div style="font-size:12px;color:#94a3b8;">Overview &middot; June 2026</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="badge badge-amber">System Administrator</span>
+    </div>
+  </div>
+
+  <!-- Page body -->
+  <div class="page-body">
+
+    <!-- A) Stat Cards -->
+    <div class="stat-grid">
+      <div class="stat-card" style="border-left:4px solid #B8732F;">
+        <div class="stat-card-label">Cash in Hand</div>
+        <div class="stat-card-value">LKR 485,000</div>
+        <div class="stat-card-sub">Petty cash + float</div>
+      </div>
+      <div class="stat-card" style="border-left:4px solid #3b82f6;">
+        <div class="stat-card-label">Bank Balance</div>
+        <div class="stat-card-value">LKR 2,340,000</div>
+        <div class="stat-card-sub">Main operating account</div>
+      </div>
+      <div class="stat-card" style="border-left:4px solid #8b5cf6;">
+        <div class="stat-card-label">Petty Cash</div>
+        <div class="stat-card-value">LKR 45,000</div>
+        <div class="stat-card-sub">Available balance</div>
+      </div>
+      <div class="stat-card" style="border-left:4px solid #f59e0b;">
+        <div class="stat-card-label">Pending Approvals</div>
+        <div class="stat-card-value">7 items</div>
+        <div class="stat-card-sub">Awaiting review</div>
+      </div>
+    </div>
+
+    <!-- B) Charts Row 1 -->
+    <div class="charts-row charts-row-1">
+      <!-- Monthly Spend Trend Bar Chart -->
+      <div class="card">
+        <div class="card-title">Monthly Spend Trend <span class="card-subtitle">2026</span></div>
+        <canvas id="monthlySpendChart" height="100"></canvas>
+      </div>
+      <!-- Spend by Category Doughnut Chart -->
+      <div class="card">
+        <div class="card-title">Spend by Category</div>
+        <canvas id="spendCategoryChart" height="200"></canvas>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#B8732F;display:inline-block;flex-shrink:0;"></span>Procurement &mdash; 45%
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block;flex-shrink:0;"></span>Payroll &mdash; 30%
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#8b5cf6;display:inline-block;flex-shrink:0;"></span>Petty Cash &mdash; 12%
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;flex-shrink:0;"></span>Operations &mdash; 13%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C) Charts Row 2 -->
+    <div class="charts-row charts-row-2">
+      <!-- Spend by Project Horizontal Bar -->
+      <div class="card">
+        <div class="card-title">Spend by Project / Exploration Site</div>
+        <canvas id="projectSpendChart" height="120"></canvas>
+      </div>
+      <!-- Budget vs Actual Grouped Bar -->
+      <div class="card">
+        <div class="card-title">Budget vs Actual <span class="card-subtitle">June 2026</span></div>
+        <canvas id="budgetActualChart" height="160"></canvas>
+        <div style="display:flex;gap:16px;margin-top:12px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#374151;">
+            <span style="width:12px;height:12px;border-radius:2px;background:#94a3b8;display:inline-block;flex-shrink:0;"></span>Budget
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#374151;">
+            <span style="width:12px;height:12px;border-radius:2px;background:#B8732F;display:inline-block;flex-shrink:0;"></span>Actual
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D) Bottom Row -->
+    <div class="bottom-row">
+      <!-- Top 5 Supplier Payables Table -->
+      <div class="card">
+        <div class="card-title">Top 5 Supplier Payables</div>
+        <div style="max-height:200px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Outstanding</th>
+                <th>Due Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lanka Construction Supplies</td>
+                <td>LKR 328,400</td>
+                <td>2026-06-25</td>
+                <td><span class="badge badge-amber">Due Soon</span></td>
+              </tr>
+              <tr>
+                <td>Pioneer Equipment Co.</td>
+                <td>LKR 244,000</td>
+                <td>2026-07-10</td>
+                <td><span class="badge badge-green">Current</span></td>
+              </tr>
+              <tr>
+                <td>Mineral Tech Pvt Ltd</td>
+                <td>LKR 187,500</td>
+                <td>2026-06-18</td>
+                <td><span class="badge badge-red">Overdue</span></td>
+              </tr>
+              <tr>
+                <td>SL Fuel Distributors</td>
+                <td>LKR 95,200</td>
+                <td>2026-06-30</td>
+                <td><span class="badge badge-green">Current</span></td>
+              </tr>
+              <tr>
+                <td>Akbar Traders</td>
+                <td>LKR 62,750</td>
+                <td>2026-07-05</td>
+                <td><span class="badge badge-green">Current</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card">
+        <div class="card-title">Recent Activity</div>
+        <div class="activity-list">
+          <div class="activity-item" style="border-left-color:#B8732F;">
+            <div>
+              <div class="activity-item-text">Purchase Order #PO-2026-084 approved for Lanka Construction Supplies &mdash; LKR 328,400</div>
+              <div class="activity-item-time">Today, 10:32 AM</div>
+            </div>
+          </div>
+          <div class="activity-item" style="border-left-color:#3b82f6;">
+            <div>
+              <div class="activity-item-text">Payroll batch for June 2026 processed &mdash; LKR 1,120,000 disbursed</div>
+              <div class="activity-item-time">Today, 9:15 AM</div>
+            </div>
+          </div>
+          <div class="activity-item" style="border-left-color:#ef4444;">
+            <div>
+              <div class="activity-item-text">Invoice INV-2026-031 from Mineral Tech Pvt Ltd is overdue &mdash; LKR 187,500</div>
+              <div class="activity-item-time">Yesterday, 4:50 PM</div>
+            </div>
+          </div>
+          <div class="activity-item" style="border-left-color:#8b5cf6;">
+            <div>
+              <div class="activity-item-text">Petty cash replenishment request submitted &mdash; LKR 30,000 (Ratnapura Site A)</div>
+              <div class="activity-item-time">Yesterday, 2:10 PM</div>
+            </div>
+          </div>
+          <div class="activity-item" style="border-left-color:#10b981;">
+            <div>
+              <div class="activity-item-text">Expense report ER-2026-019 approved by Finance Manager &mdash; LKR 18,750</div>
+              <div class="activity-item-time">14 Jun 2026, 11:00 AM</div>
+            </div>
+          </div>
+          <div class="activity-item" style="border-left-color:#f59e0b;">
+            <div>
+              <div class="activity-item-text">7 payment vouchers pending approval &mdash; oldest submission 3 days ago</div>
+              <div class="activity-item-time">14 Jun 2026, 8:45 AM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+<script src="sidebar.js"></script>
+<script>initSidebar('dashboard','');</script>
+
+<script>
+// B) Monthly Spend Trend — Bar Chart
+(function(){
+  var ctx = document.getElementById('monthlySpendChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets: [{
+        label: 'Spend (LKR)',
+        data: [420000,385000,510000,470000,640000,580000],
+        backgroundColor: '#B8732F',
+        borderRadius: 5,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx){ return ' LKR ' + ctx.parsed.y.toLocaleString(); }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+        y: {
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { size: 11 },
+            callback: function(v){ return 'LKR ' + (v/1000) + 'k'; }
+          }
+        }
+      }
+    }
+  });
+})();
+
+// B) Spend by Category — Doughnut Chart
+(function(){
+  var ctx = document.getElementById('spendCategoryChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Procurement','Payroll','Petty Cash','Operations'],
+      datasets: [{
+        data: [45,30,12,13],
+        backgroundColor: ['#B8732F','#3b82f6','#8b5cf6','#10b981'],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx){ return ' ' + ctx.label + ': ' + ctx.parsed + '%'; }
+          }
+        }
+      }
+    }
+  });
+})();
+
+// C) Spend by Project — Horizontal Bar Chart
+(function(){
+  var ctx = document.getElementById('projectSpendChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Ratnapura Site A','Balangoda Site','Head Office'],
+      datasets: [{
+        label: 'Spend (LKR)',
+        data: [320000,185000,75000],
+        backgroundColor: '#B8732F',
+        borderRadius: 5,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx){ return ' LKR ' + ctx.parsed.x.toLocaleString(); }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { size: 11 },
+            callback: function(v){ return 'LKR ' + (v/1000) + 'k'; }
+          }
+        },
+        y: { grid: { display: false }, ticks: { font: { size: 12 } } }
+      }
+    }
+  });
+})();
+
+// C) Budget vs Actual — Grouped Bar Chart
+(function(){
+  var ctx = document.getElementById('budgetActualChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Field Ops','Vehicle & Fuel','Office & Admin','Labour'],
+      datasets: [
+        {
+          label: 'Budget',
+          data: [280000,120000,45000,200000],
+          backgroundColor: '#94a3b8',
+          borderRadius: 4,
+          borderSkipped: false
+        },
+        {
+          label: 'Actual',
+          data: [315000,98000,38000,185000],
+          backgroundColor: '#B8732F',
+          borderRadius: 4,
+          borderSkipped: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx){ return ' ' + ctx.dataset.label + ': LKR ' + ctx.parsed.y.toLocaleString(); }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: {
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { size: 11 },
+            callback: function(v){ return 'LKR ' + (v/1000) + 'k'; }
+          }
+        }
+      }
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

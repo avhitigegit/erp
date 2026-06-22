@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Transfers — R&amp;M ERP</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+    .badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+    .badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+    .badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+    .badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+    .badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+    .badge-gray{background:#f1f5f9;color:#475569;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+    select.form-input{appearance:auto;}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+    /* page layout */
+    #main-content{margin-left:240px;padding:24px;}
+    .topbar{margin:-24px -24px 24px -24px;}
+    .topbar-left{display:flex;flex-direction:column;justify-content:center;}
+    .topbar-title{font-size:15px;font-weight:700;color:#1e293b;}
+    .topbar-sub{font-size:12px;color:#94a3b8;margin-top:1px;}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+
+    /* stats */
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px;}
+    .stat-card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 20px;}
+    .stat-label{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+    .stat-value{font-size:22px;font-weight:700;color:#1e293b;}
+    .stat-sub{font-size:11px;color:#94a3b8;margin-top:2px;}
+
+    /* table scroll */
+    .table-scroll{max-height:400px;overflow-y:auto;}
+
+    /* modal internals */
+    .modal-wide{width:700px;}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .modal-title{font-size:16px;font-weight:700;color:#1e293b;margin:0;}
+    .modal-close{background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0;}
+    .modal-close:hover{color:#475569;}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;}
+    .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+    .form-group{margin-bottom:14px;}
+    .divider{border:none;border-top:1px solid #e2e8f0;margin:18px 0;}
+    .section-label{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+    .line-items-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px;}
+    .line-items-table th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    .line-items-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9;}
+    .line-items-table input,.line-items-table select{padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:12.5px;color:#1e293b;width:100%;outline:none;background:#fff;}
+    .line-items-table input:focus,.line-items-table select:focus{border-color:#B8732F;}
+    .add-line-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#B8732F;background:none;border:none;cursor:pointer;padding:2px 0;margin-bottom:10px;}
+    .add-line-btn:hover{color:#9e612a;}
+    .remove-row-btn{background:none;border:none;cursor:pointer;color:#ef4444;font-size:16px;padding:2px 6px;border-radius:4px;line-height:1;}
+    .remove-row-btn:hover{background:#fee2e2;}
+    .validation-msg{font-size:11.5px;color:#ef4444;margin-top:4px;display:none;}
+    .note-box{background:#f8fafc;border-radius:8px;padding:10px 14px;font-size:12px;color:#64748b;margin-top:6px;}
+
+    /* view modal detail grid */
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:13px;}
+    .detail-lbl{color:#94a3b8;font-weight:600;font-size:11px;text-transform:uppercase;display:block;margin-bottom:3px;}
+  </style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('transfers','../');</script>
+
+<div id="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Stock Transfers</div>
+      <div class="topbar-sub">Move stock between stores</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-copper" onclick="openCreateModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Transfer
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Transfers</div>
+      <div class="stat-value">8</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Month</div>
+      <div class="stat-value">4</div>
+      <div class="stat-sub">June 2026</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">In Transit</div>
+      <div class="stat-value">0</div>
+      <div class="stat-sub">Currently moving</div>
+    </div>
+  </div>
+
+  <!-- Transfer list -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="font-size:14px;font-weight:700;color:#1e293b;">Transfer History</div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Transfer #</th>
+            <th>Date</th>
+            <th>From Store</th>
+            <th>To Store</th>
+            <th>Items</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TRF-2026-0008</strong></td>
+            <td>2026-06-12</td>
+            <td>Head Office Store</td>
+            <td>Ratnapura Site A</td>
+            <td>3 items</td>
+            <td><span class="badge badge-green">Completed</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('TRF-2026-0008')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>TRF-2026-0007</strong></td>
+            <td>2026-06-09</td>
+            <td>Head Office Store</td>
+            <td>Balangoda Site</td>
+            <td>5 items</td>
+            <td><span class="badge badge-green">Completed</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('TRF-2026-0007')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>TRF-2026-0006</strong></td>
+            <td>2026-06-05</td>
+            <td>Ratnapura Site A</td>
+            <td>Balangoda Site</td>
+            <td>2 items</td>
+            <td><span class="badge badge-green">Completed</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('TRF-2026-0006')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>TRF-2026-0005</strong></td>
+            <td>2026-06-02</td>
+            <td>Head Office Store</td>
+            <td>Ratnapura Site A</td>
+            <td>4 items</td>
+            <td><span class="badge badge-green">Completed</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('TRF-2026-0005')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>TRF-2026-0004</strong></td>
+            <td>2026-05-28</td>
+            <td>Head Office Store</td>
+            <td>Balangoda Site</td>
+            <td>1 item</td>
+            <td><span class="badge badge-gray">Voided</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('TRF-2026-0004')">View</button></td>
+          </tr>
+          <tr>
+            <td><strong>TRF-2026-0003</strong></td>
+            <td>2026-05-20</td>
+            <td>Balangoda Site</td>
+            <td>Head Office Store</td>
+            <td>6 items</td>
+            <td><span class="badge badge-green">Completed</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openViewModal('TRF-2026-0003')">View</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /#main-content -->
+
+<!-- ===== CREATE TRANSFER MODAL ===== -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title">New Stock Transfer</div>
+      <button class="modal-close" onclick="closeCreateModal()">&times;</button>
+    </div>
+
+    <div class="form-grid-2">
+      <div>
+        <label class="form-label">From Store</label>
+        <select class="form-input" id="fromStore" onchange="validateStores()">
+          <option value="">Select store...</option>
+          <option value="head">Head Office Store</option>
+          <option value="ratnapura">Ratnapura Site A</option>
+          <option value="balangoda">Balangoda Site</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">To Store</label>
+        <select class="form-input" id="toStore" onchange="validateStores()">
+          <option value="">Select store...</option>
+          <option value="head">Head Office Store</option>
+          <option value="ratnapura">Ratnapura Site A</option>
+          <option value="balangoda">Balangoda Site</option>
+        </select>
+      </div>
+    </div>
+    <div id="storeValidationMsg" class="validation-msg" style="margin-top:-10px;margin-bottom:12px;">
+      Transfer must be between different stores.
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Transfer Date</label>
+      <input type="date" class="form-input" id="transferDate" value="2026-06-15" />
+    </div>
+
+    <hr class="divider" />
+    <div class="section-label">Line Items</div>
+
+    <div style="overflow-x:auto;">
+      <table class="line-items-table">
+        <thead>
+          <tr>
+            <th style="min-width:200px;">Item</th>
+            <th style="min-width:110px;">Qty to Transfer</th>
+            <th style="min-width:130px;">Unit Cost (LKR)</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="lineItemsBody">
+          <!-- first row seeded by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <button class="add-line-btn" onclick="addLineItem()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Item
+    </button>
+
+    <div class="note-box">
+      <strong>Note:</strong> Transfer must be between different stores. Stock will be deducted from the source store and added to the destination store upon completion.
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-copper" onclick="submitTransfer()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Create Transfer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIEW TRANSFER MODAL ===== -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal" style="width:580px;">
+    <div class="modal-header">
+      <div class="modal-title" id="viewModalTitle">Transfer Details</div>
+      <button class="modal-close" onclick="closeViewModal()">&times;</button>
+    </div>
+    <div id="viewModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---- Item catalogue ---- */
+  var ITEMS = [
+    { value: 'cement',  label: 'Portland Cement 50kg',        cost: 1650 },
+    { value: 'rebar',   label: 'Steel Rebar 12mm (per ton)',   cost: 4200 },
+    { value: 'sand',    label: 'River Sand (per m³)',     cost: 3800 },
+    { value: 'bricks',  label: 'Clay Bricks (each)',           cost: 18   },
+    { value: 'paint',   label: 'Interior Paint 4L',            cost: 2100 },
+    { value: 'pipe',    label: 'PVC Pipe 4-inch (per m)',      cost: 680  },
+  ];
+
+  var lineCounter = 0;
+
+  function itemOptions(selectedVal) {
+    var html = '<option value="">Select item...</option>';
+    ITEMS.forEach(function(item) {
+      html += '<option value="' + item.value + '"' + (item.value === selectedVal ? ' selected' : '') + '>' + item.label + '</option>';
+    });
+    return html;
+  }
+
+  function addLineItem(selectedVal, qty, cost) {
+    lineCounter++;
+    var id = 'line-' + lineCounter;
+    var costVal = cost || '';
+    var qtyVal = qty || 1;
+    var tbody = document.getElementById('lineItemsBody');
+    var tr = document.createElement('tr');
+    tr.id = id;
+    tr.innerHTML =
+      '<td><select onchange="fillUnitCost(this)">' + itemOptions(selectedVal || '') + '</select></td>' +
+      '<td><input type="number" min="1" value="' + qtyVal + '" placeholder="Qty" /></td>' +
+      '<td><input type="number" min="0" step="0.01" value="' + costVal + '" placeholder="Auto" readonly style="background:#f8fafc;" /></td>' +
+      '<td><button class="remove-row-btn" onclick="removeRow(\'' + id + '\')" title="Remove">&#x2715;</button></td>';
+    tbody.appendChild(tr);
+    // auto-fill cost if item pre-selected
+    if (selectedVal) {
+      var costInput = tr.querySelectorAll('input')[1];
+      var found = ITEMS.find(function(i){ return i.value === selectedVal; });
+      if (found) costInput.value = found.cost;
+    }
+  }
+
+  function fillUnitCost(selectEl) {
+    var row = selectEl.closest('tr');
+    var costInput = row.querySelectorAll('input')[1];
+    var val = selectEl.value;
+    var found = ITEMS.find(function(i){ return i.value === val; });
+    costInput.value = found ? found.cost : '';
+  }
+
+  function removeRow(id) {
+    var row = document.getElementById(id);
+    if (row) row.remove();
+  }
+
+  function validateStores() {
+    var from = document.getElementById('fromStore').value;
+    var to   = document.getElementById('toStore').value;
+    var msg  = document.getElementById('storeValidationMsg');
+    if (from && to && from === to) {
+      msg.style.display = 'block';
+      return false;
+    }
+    msg.style.display = 'none';
+    return true;
+  }
+
+  function openCreateModal() {
+    // reset form
+    document.getElementById('fromStore').value = '';
+    document.getElementById('toStore').value   = '';
+    document.getElementById('storeValidationMsg').style.display = 'none';
+    document.getElementById('lineItemsBody').innerHTML = '';
+    lineCounter = 0;
+    addLineItem(); // seed one empty row
+    document.getElementById('createModal').classList.add('open');
+  }
+
+  function closeCreateModal() {
+    document.getElementById('createModal').classList.remove('open');
+  }
+
+  function submitTransfer() {
+    if (!validateStores()) {
+      alert('Transfer must be between different stores.');
+      return;
+    }
+    var from = document.getElementById('fromStore').value;
+    var to   = document.getElementById('toStore').value;
+    if (!from || !to) {
+      alert('Please select both From Store and To Store.');
+      return;
+    }
+    alert('Transfer created successfully! (Prototype — no data saved)');
+    closeCreateModal();
+  }
+
+  /* ---- View modal data ---- */
+  var VIEW_DATA = {
+    'TRF-2026-0008': { date:'2026-06-12', from:'Head Office Store', to:'Ratnapura Site A', status:'Completed',
+      items:[{name:'Portland Cement 50kg',qty:10,cost:1650},{name:'River Sand (per m³)',qty:2,cost:3800},{name:'Interior Paint 4L',qty:4,cost:2100}] },
+    'TRF-2026-0007': { date:'2026-06-09', from:'Head Office Store', to:'Balangoda Site', status:'Completed',
+      items:[{name:'Portland Cement 50kg',qty:20,cost:1650},{name:'Steel Rebar 12mm (per ton)',qty:1,cost:4200},{name:'Clay Bricks (each)',qty:500,cost:18},{name:'PVC Pipe 4-inch (per m)',qty:15,cost:680},{name:'Interior Paint 4L',qty:6,cost:2100}] },
+    'TRF-2026-0006': { date:'2026-06-05', from:'Ratnapura Site A', to:'Balangoda Site', status:'Completed',
+      items:[{name:'River Sand (per m³)',qty:5,cost:3800},{name:'PVC Pipe 4-inch (per m)',qty:8,cost:680}] },
+    'TRF-2026-0005': { date:'2026-06-02', from:'Head Office Store', to:'Ratnapura Site A', status:'Completed',
+      items:[{name:'Portland Cement 50kg',qty:30,cost:1650},{name:'Steel Rebar 12mm (per ton)',qty:2,cost:4200},{name:'Clay Bricks (each)',qty:200,cost:18},{name:'Interior Paint 4L',qty:3,cost:2100}] },
+    'TRF-2026-0004': { date:'2026-05-28', from:'Head Office Store', to:'Balangoda Site', status:'Voided',
+      items:[{name:'Portland Cement 50kg',qty:5,cost:1650}] },
+    'TRF-2026-0003': { date:'2026-05-20', from:'Balangoda Site', to:'Head Office Store', status:'Completed',
+      items:[{name:'Clay Bricks (each)',qty:300,cost:18},{name:'River Sand (per m³)',qty:3,cost:3800},{name:'PVC Pipe 4-inch (per m)',qty:10,cost:680},{name:'Interior Paint 4L',qty:2,cost:2100},{name:'Portland Cement 50kg',qty:8,cost:1650},{name:'Steel Rebar 12mm (per ton)',qty:1,cost:4200}] },
+  };
+
+  function openViewModal(trf) {
+    var d = VIEW_DATA[trf];
+    if (!d) return;
+    document.getElementById('viewModalTitle').textContent = trf + ' — Transfer Details';
+    var statusBadge = d.status === 'Completed'
+      ? '<span class="badge badge-green">Completed</span>'
+      : '<span class="badge badge-gray">Voided</span>';
+    var rows = d.items.map(function(i) {
+      return '<tr><td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">' + i.name + '</td>' +
+             '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">' + i.qty + '</td>' +
+             '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">LKR ' + i.cost.toLocaleString() + '</td>' +
+             '<td style="padding:8px 10px;border-bottom:1px solid #f1f5f9;">LKR ' + (i.qty * i.cost).toLocaleString() + '</td></tr>';
+    }).join('');
+    var total = d.items.reduce(function(s, i){ return s + i.qty * i.cost; }, 0);
+    document.getElementById('viewModalBody').innerHTML =
+      '<div class="detail-grid">' +
+        '<div><span class="detail-lbl">Date</span><span style="color:#1e293b;">' + d.date + '</span></div>' +
+        '<div><span class="detail-lbl">Status</span>' + statusBadge + '</div>' +
+        '<div><span class="detail-lbl">From Store</span><span style="color:#1e293b;">' + d.from + '</span></div>' +
+        '<div><span class="detail-lbl">To Store</span><span style="color:#1e293b;">' + d.to + '</span></div>' +
+      '</div>' +
+      '<hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />' +
+      '<div class="section-label">Items Transferred</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px;">' +
+        '<thead><tr>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Item</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Qty</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Unit Cost</th>' +
+          '<th style="background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;">Total</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+        '<tfoot><tr>' +
+          '<td colspan="3" style="padding:9px 10px;text-align:right;font-weight:700;font-size:12.5px;color:#374151;border-top:1px solid #e2e8f0;">Total Value</td>' +
+          '<td style="padding:9px 10px;font-weight:700;color:#1e293b;border-top:1px solid #e2e8f0;">LKR ' + total.toLocaleString() + '</td>' +
+        '</tr></tfoot>' +
+      '</table>';
+    document.getElementById('viewModal').classList.add('open');
+  }
+
+  function closeViewModal() {
+    document.getElementById('viewModal').classList.remove('open');
+  }
+
+  /* close on overlay click */
+  document.getElementById('createModal').addEventListener('click', function(e){ if (e.target === this) closeCreateModal(); });
+  document.getElementById('viewModal').addEventListener('click',   function(e){ if (e.target === this) closeViewModal(); });
+</script>
+</body>
+</html>

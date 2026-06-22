@@ -1,0 +1,329 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Roles and Permissions</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:Inter,Segoe UI,sans-serif;background:#f1f5f9;margin:0;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+    .two-pane{display:grid;grid-template-columns:240px 1fr;gap:20px;padding:24px 28px;}
+    .roles-list{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;}
+    .role-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid #f1f5f9;font-size:13px;font-weight:500;color:#374151;display:flex;align-items:center;gap:10px;transition:background .12s;}
+    .role-item:last-child{border-bottom:none;}
+    .role-item:hover{background:#f8fafc;}
+    .role-item.active{background:#B8732F;color:#fff;}
+    .role-item .role-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:rgba(0,0,0,.08);}
+    .role-item.active .role-icon{background:rgba(255,255,255,.2);}
+    .perms-panel{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:22px;}
+    .perm-group{margin-bottom:22px;}
+    .perm-group-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+    .perm-group-title::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+    .perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;}
+    .perm-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:12.5px;border:1px solid #e2e8f0;}
+    .perm-item.granted{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+    .perm-item.denied{background:#fafafa;border-color:#e2e8f0;color:#94a3b8;}
+    .perm-check{width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .perm-item.granted .perm-check{background:#16a34a;color:#fff;}
+    .perm-item.denied .perm-check{background:#e2e8f0;color:#94a3b8;}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:28px;width:440px;max-width:95vw;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+  </style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('roles','../');</script>
+
+<div id="main-content">
+  <div class="topbar">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:#1e293b;">Roles &amp; Permissions</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:1px;">Define what each role can do</div>
+    </div>
+    <button class="btn btn-copper" onclick="openModal('addRoleModal')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add Role
+    </button>
+  </div>
+
+  <div class="two-pane">
+    <!-- LEFT: Roles List -->
+    <div class="roles-list">
+      <div style="padding:14px 16px;border-bottom:1px solid #f1f5f9;">
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;">System Roles</div>
+      </div>
+      <div class="role-item active" onclick="selectRole(this,'sysadmin')" id="role-sysadmin">
+        <span class="role-icon">&#128737;</span>System Administrator
+      </div>
+      <div class="role-item" onclick="selectRole(this,'procurement')" id="role-procurement">
+        <span class="role-icon">&#128203;</span>Procurement Manager
+      </div>
+      <div class="role-item" onclick="selectRole(this,'finance')" id="role-finance">
+        <span class="role-icon">&#128176;</span>Finance Manager
+      </div>
+      <div class="role-item" onclick="selectRole(this,'hr')" id="role-hr">
+        <span class="role-icon">&#128101;</span>HR Manager
+      </div>
+      <div class="role-item" onclick="selectRole(this,'storekeeper')" id="role-storekeeper">
+        <span class="role-icon">&#128230;</span>Storekeeper
+      </div>
+      <div class="role-item" onclick="selectRole(this,'supervisor')" id="role-supervisor">
+        <span class="role-icon">&#128296;</span>Site Supervisor
+      </div>
+    </div>
+
+    <!-- RIGHT: Permissions Panel -->
+    <div class="perms-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <div>
+          <div id="roleTitle" style="font-size:16px;font-weight:700;color:#1e293b;">System Administrator</div>
+          <div id="roleDesc" style="font-size:12px;color:#94a3b8;margin-top:2px;">Full system access across all modules</div>
+        </div>
+        <button class="btn btn-secondary btn-sm">Edit Permissions</button>
+      </div>
+
+      <div id="permsContent">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ROLE MODAL -->
+<div class="modal-overlay" id="addRoleModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h2 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Add Role</h2>
+      <button onclick="closeModal('addRoleModal')" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:20px;line-height:1;">&times;</button>
+    </div>
+    <div style="display:grid;gap:14px;">
+      <div>
+        <label class="form-label">Role Name</label>
+        <input type="text" class="form-input" placeholder="e.g. Accounts Manager"/>
+      </div>
+      <div>
+        <label class="form-label">Description</label>
+        <input type="text" class="form-input" placeholder="Brief description of role responsibilities"/>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+      <button class="btn btn-secondary" onclick="closeModal('addRoleModal')">Cancel</button>
+      <button class="btn btn-copper" onclick="closeModal('addRoleModal')">Create Role</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var PERMS = {
+    sysadmin: {
+      title: 'System Administrator',
+      desc: 'Full system access across all modules',
+      groups: [
+        { name: 'Platform', perms: [
+          {key:'manage_users',granted:true},{key:'manage_roles',granted:true},{key:'manage_settings',granted:true}
+        ]},
+        { name: 'Procurement', perms: [
+          {key:'create_pr',granted:true},{key:'approve_pr',granted:true},{key:'create_po',granted:true},
+          {key:'approve_po',granted:true},{key:'manage_suppliers',granted:true},{key:'manage_quotations',granted:true}
+        ]},
+        { name: 'Inventory', perms: [
+          {key:'receive_goods',granted:true},{key:'issue_items',granted:true},
+          {key:'manage_items',granted:true},{key:'adjust_stock',granted:true}
+        ]},
+        { name: 'Finance', perms: [
+          {key:'manage_petty_cash',granted:true},{key:'approve_petty_cash',granted:true},
+          {key:'manage_payables',granted:true},{key:'view_ledger',granted:true},{key:'manage_budgets',granted:true}
+        ]},
+        { name: 'HR', perms: [
+          {key:'manage_employees',granted:true},{key:'manage_attendance',granted:true},
+          {key:'manage_leave',granted:true},{key:'run_payroll',granted:true},
+          {key:'approve_leave',granted:true},{key:'approve_advance',granted:true}
+        ]}
+      ]
+    },
+    procurement: {
+      title: 'Procurement Manager',
+      desc: 'Manages procurement workflows and supplier relationships',
+      groups: [
+        { name: 'Platform', perms: [
+          {key:'manage_users',granted:false},{key:'manage_roles',granted:false},{key:'manage_settings',granted:false}
+        ]},
+        { name: 'Procurement', perms: [
+          {key:'create_pr',granted:true},{key:'approve_pr',granted:true},{key:'create_po',granted:true},
+          {key:'approve_po',granted:true},{key:'manage_suppliers',granted:true},{key:'manage_quotations',granted:true}
+        ]},
+        { name: 'Inventory', perms: [
+          {key:'receive_goods',granted:true},{key:'issue_items',granted:false},
+          {key:'manage_items',granted:false},{key:'adjust_stock',granted:false}
+        ]},
+        { name: 'Finance', perms: [
+          {key:'manage_petty_cash',granted:false},{key:'approve_petty_cash',granted:false},
+          {key:'manage_payables',granted:false},{key:'view_ledger',granted:true},{key:'manage_budgets',granted:false}
+        ]},
+        { name: 'HR', perms: [
+          {key:'manage_employees',granted:false},{key:'manage_attendance',granted:false},
+          {key:'manage_leave',granted:false},{key:'run_payroll',granted:false},
+          {key:'approve_leave',granted:false},{key:'approve_advance',granted:false}
+        ]}
+      ]
+    },
+    finance: {
+      title: 'Finance Manager',
+      desc: 'Manages financial records, payments and budgets',
+      groups: [
+        { name: 'Platform', perms: [
+          {key:'manage_users',granted:false},{key:'manage_roles',granted:false},{key:'manage_settings',granted:false}
+        ]},
+        { name: 'Procurement', perms: [
+          {key:'create_pr',granted:false},{key:'approve_pr',granted:false},{key:'create_po',granted:false},
+          {key:'approve_po',granted:false},{key:'manage_suppliers',granted:false},{key:'manage_quotations',granted:false}
+        ]},
+        { name: 'Inventory', perms: [
+          {key:'receive_goods',granted:false},{key:'issue_items',granted:false},
+          {key:'manage_items',granted:false},{key:'adjust_stock',granted:false}
+        ]},
+        { name: 'Finance', perms: [
+          {key:'manage_petty_cash',granted:true},{key:'approve_petty_cash',granted:true},
+          {key:'manage_payables',granted:true},{key:'view_ledger',granted:true},{key:'manage_budgets',granted:true}
+        ]},
+        { name: 'HR', perms: [
+          {key:'manage_employees',granted:false},{key:'manage_attendance',granted:false},
+          {key:'manage_leave',granted:false},{key:'run_payroll',granted:true},
+          {key:'approve_leave',granted:false},{key:'approve_advance',granted:false}
+        ]}
+      ]
+    },
+    hr: {
+      title: 'HR Manager',
+      desc: 'Manages employees, attendance, leave and payroll',
+      groups: [
+        { name: 'Platform', perms: [
+          {key:'manage_users',granted:false},{key:'manage_roles',granted:false},{key:'manage_settings',granted:false}
+        ]},
+        { name: 'Procurement', perms: [
+          {key:'create_pr',granted:false},{key:'approve_pr',granted:false},{key:'create_po',granted:false},
+          {key:'approve_po',granted:false},{key:'manage_suppliers',granted:false},{key:'manage_quotations',granted:false}
+        ]},
+        { name: 'Inventory', perms: [
+          {key:'receive_goods',granted:false},{key:'issue_items',granted:false},
+          {key:'manage_items',granted:false},{key:'adjust_stock',granted:false}
+        ]},
+        { name: 'Finance', perms: [
+          {key:'manage_petty_cash',granted:false},{key:'approve_petty_cash',granted:false},
+          {key:'manage_payables',granted:false},{key:'view_ledger',granted:false},{key:'manage_budgets',granted:false}
+        ]},
+        { name: 'HR', perms: [
+          {key:'manage_employees',granted:true},{key:'manage_attendance',granted:true},
+          {key:'manage_leave',granted:true},{key:'run_payroll',granted:true},
+          {key:'approve_leave',granted:true},{key:'approve_advance',granted:true}
+        ]}
+      ]
+    },
+    storekeeper: {
+      title: 'Storekeeper',
+      desc: 'Manages inventory receipts, issues and stock levels',
+      groups: [
+        { name: 'Platform', perms: [
+          {key:'manage_users',granted:false},{key:'manage_roles',granted:false},{key:'manage_settings',granted:false}
+        ]},
+        { name: 'Procurement', perms: [
+          {key:'create_pr',granted:true},{key:'approve_pr',granted:false},{key:'create_po',granted:false},
+          {key:'approve_po',granted:false},{key:'manage_suppliers',granted:false},{key:'manage_quotations',granted:false}
+        ]},
+        { name: 'Inventory', perms: [
+          {key:'receive_goods',granted:true},{key:'issue_items',granted:true},
+          {key:'manage_items',granted:true},{key:'adjust_stock',granted:false}
+        ]},
+        { name: 'Finance', perms: [
+          {key:'manage_petty_cash',granted:false},{key:'approve_petty_cash',granted:false},
+          {key:'manage_payables',granted:false},{key:'view_ledger',granted:false},{key:'manage_budgets',granted:false}
+        ]},
+        { name: 'HR', perms: [
+          {key:'manage_employees',granted:false},{key:'manage_attendance',granted:false},
+          {key:'manage_leave',granted:false},{key:'run_payroll',granted:false},
+          {key:'approve_leave',granted:false},{key:'approve_advance',granted:false}
+        ]}
+      ]
+    },
+    supervisor: {
+      title: 'Site Supervisor',
+      desc: 'Raises requisitions and views site-level inventory',
+      groups: [
+        { name: 'Platform', perms: [
+          {key:'manage_users',granted:false},{key:'manage_roles',granted:false},{key:'manage_settings',granted:false}
+        ]},
+        { name: 'Procurement', perms: [
+          {key:'create_pr',granted:true},{key:'approve_pr',granted:false},{key:'create_po',granted:false},
+          {key:'approve_po',granted:false},{key:'manage_suppliers',granted:false},{key:'manage_quotations',granted:false}
+        ]},
+        { name: 'Inventory', perms: [
+          {key:'receive_goods',granted:false},{key:'issue_items',granted:false},
+          {key:'manage_items',granted:false},{key:'adjust_stock',granted:false}
+        ]},
+        { name: 'Finance', perms: [
+          {key:'manage_petty_cash',granted:false},{key:'approve_petty_cash',granted:false},
+          {key:'manage_payables',granted:false},{key:'view_ledger',granted:false},{key:'manage_budgets',granted:false}
+        ]},
+        { name: 'HR', perms: [
+          {key:'manage_employees',granted:false},{key:'manage_attendance',granted:false},
+          {key:'manage_leave',granted:false},{key:'run_payroll',granted:false},
+          {key:'approve_leave',granted:false},{key:'approve_advance',granted:false}
+        ]}
+      ]
+    }
+  };
+
+  function renderPerms(roleId) {
+    var data = PERMS[roleId];
+    if (!data) return;
+    document.getElementById('roleTitle').textContent = data.title;
+    document.getElementById('roleDesc').textContent = data.desc;
+    var html = '';
+    data.groups.forEach(function(g) {
+      html += '<div class="perm-group">';
+      html += '<div class="perm-group-title">' + g.name + '</div>';
+      html += '<div class="perm-grid">';
+      g.perms.forEach(function(p) {
+        var cls = p.granted ? 'granted' : 'denied';
+        var tick = p.granted
+          ? '<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>'
+          : '<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>';
+        html += '<div class="perm-item ' + cls + '">';
+        html += '<span class="perm-check">' + tick + '</span>';
+        html += '<span>' + p.key + '</span>';
+        html += '</div>';
+      });
+      html += '</div></div>';
+    });
+    document.getElementById('permsContent').innerHTML = html;
+  }
+
+  function selectRole(el, roleId) {
+    document.querySelectorAll('.role-item').forEach(function(r){ r.classList.remove('active'); });
+    el.classList.add('active');
+    renderPerms(roleId);
+  }
+
+  function openModal(id){document.getElementById(id).classList.add('open');}
+  function closeModal(id){document.getElementById(id).classList.remove('open');}
+  document.querySelectorAll('.modal-overlay').forEach(function(el){
+    el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('open');});
+  });
+
+  // Render default on load
+  renderPerms('sysadmin');
+</script>
+</body>
+</html>

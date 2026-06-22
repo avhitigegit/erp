@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Resources &amp; Mining ERP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  *{box-sizing:border-box;}
+  body{font-family:'Inter','Segoe UI',sans-serif;margin:0;}
+  .form-input{width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;color:#1e293b;background:#fff;outline:none;}
+  .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.15);}
+</style>
+</head>
+<body style="min-height:100vh;background:linear-gradient(135deg,#1a1e24 0%,#23272E 100%);display:flex;align-items:center;justify-content:center;">
+<div style="width:400px;padding:20px;">
+  <div style="text-align:center;margin-bottom:32px;">
+    <div style="width:64px;height:64px;background:#B8732F;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+      <svg width="32" height="32" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <h1 style="color:#fff;font-size:22px;font-weight:700;margin:0 0 6px;">Resources and Mining (Pvt) Ltd</h1>
+    <p style="color:#9ca3af;font-size:13px;margin:0;">ERP System — Sign in to continue</p>
+  </div>
+  <div style="background:#fff;border-radius:14px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+    <div id="errorMsg" style="display:none;background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;"></div>
+    <div style="margin-bottom:18px;">
+      <label style="display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:5px;">Username</label>
+      <input class="form-input" id="username" value="admin" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div style="margin-bottom:22px;">
+      <label style="display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:5px;">Password</label>
+      <input class="form-input" id="password" type="password" value="Admin@1234" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button onclick="doLogin()" style="width:100%;padding:11px;background:#B8732F;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='#9e612a'" onmouseout="this.style.background='#B8732F'">Sign In</button>
+    <div style="margin-top:18px;padding:12px;background:#f8fafc;border-radius:8px;font-size:12px;color:#64748b;">
+      <strong style="color:#374151;">Demo credentials:</strong> admin / Admin@1234
+    </div>
+  </div>
+  <p style="text-align:center;color:#4b5563;font-size:11.5px;margin-top:20px;">© 2026 Resources and Mining (Pvt) Ltd</p>
+</div>
+<script>
+function doLogin() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  if(u === 'admin' && p === 'Admin@1234') {
+    window.location.href = 'dashboard.html';
+  } else {
+    const e = document.getElementById('errorMsg');
+    e.style.display = 'block';
+    e.textContent = 'Invalid username or password. Try admin / Admin@1234';
+  }
+}
+document.addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

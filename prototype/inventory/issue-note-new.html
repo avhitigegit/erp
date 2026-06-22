@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Issue Notes - R&M ERP</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;display:flex;min-height:100vh;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:24px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+    .btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+    .btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+    .btn-sm{padding:4px 12px;font-size:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+    td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#374151;vertical-align:middle;}
+    tr:hover td{background:#fafafa;}
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+    .badge-issued{background:#d1fae5;color:#065f46;}
+    .badge-draft{background:#fef3c7;color:#92400e;}
+    .form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+    .form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
+    .form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+    select.form-input{appearance:auto;}
+    textarea.form-input{resize:vertical;}
+    .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+    .line-input{padding:6px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1e293b;background:#fff;outline:none;width:100%;}
+    .line-input:focus{border-color:#B8732F;box-shadow:0 0 0 2px rgba(184,115,47,.1);}
+    .line-input[readonly]{background:#f8fafc;color:#94a3b8;cursor:not-allowed;}
+    .qty-warning{font-size:11px;color:#ef4444;margin-top:3px;display:none;}
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('issue','../');</script>
+
+<!-- MAIN CONTENT -->
+<main id="main-content" style="margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <h2 style="font-size:16px;font-weight:700;color:#1e293b;margin:0;">Issue Notes</h2>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Issue items to projects and staff</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:12px;color:#94a3b8;">2026-06-15</span>
+      <span style="padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;">System Administrator</span>
+    </div>
+  </div>
+
+  <div style="padding:24px 28px 40px;flex:1;display:flex;flex-direction:column;gap:24px;">
+
+    <!-- ISSUE NOTE FORM CARD -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:15px;font-weight:700;color:#1e293b;margin:0;">New Issue Note</h2>
+          <p style="font-size:12px;color:#94a3b8;margin:4px 0 0;">ISN-2026-<span style="font-weight:600;color:#64748b;">049</span> &bull; Draft</p>
+        </div>
+        <span class="badge badge-draft">Draft</span>
+      </div>
+
+      <!-- Header Fields 2-col grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div>
+          <label class="form-label" for="fromStore">From Store <span style="color:#ef4444;">*</span></label>
+          <select id="fromStore" class="form-input">
+            <option value="">-- Select Store --</option>
+            <option value="head-office" selected>Head Office Store</option>
+            <option value="ratnapura">Ratnapura Site A</option>
+            <option value="balangoda">Balangoda Site</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="issueDate">Issue Date <span style="color:#ef4444;">*</span></label>
+          <input type="date" id="issueDate" class="form-input" value="2026-06-15">
+        </div>
+        <div>
+          <label class="form-label" for="issueToType">Issued To Type <span style="color:#ef4444;">*</span></label>
+          <select id="issueToType" class="form-input" onchange="updateIssueTo()">
+            <option value="">-- Select Type --</option>
+            <option value="project" selected>Project Site</option>
+            <option value="employee">Employee</option>
+            <option value="vehicle">Vehicle</option>
+            <option value="department">Department</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="issueToName">Issued To Name <span style="color:#ef4444;">*</span></label>
+          <select id="issueToName" class="form-input">
+            <option value="">-- Select --</option>
+          </select>
+        </div>
+        <div style="grid-column:span 2;">
+          <label class="form-label" for="purpose">Purpose / Reason <span style="color:#ef4444;">*</span></label>
+          <textarea id="purpose" rows="2" class="form-input" placeholder="Describe the purpose of this issue..."></textarea>
+        </div>
+      </div>
+
+      <!-- Line Items -->
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h3 style="font-size:13px;font-weight:700;color:#374151;margin:0;">Line Items</h3>
+          <button type="button" onclick="addRow()" class="btn btn-secondary btn-sm">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Item
+          </button>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+          <table id="lineItemsTable">
+            <thead>
+              <tr>
+                <th style="width:30%;">Item</th>
+                <th style="text-align:center;width:9%;">Qty</th>
+                <th style="text-align:center;width:14%;">Qty Available</th>
+                <th style="text-align:right;width:14%;">Unit Cost (LKR)</th>
+                <th style="text-align:right;width:16%;">Line Total (LKR)</th>
+                <th style="text-align:center;width:7%;">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="lineItemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Grand Total -->
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:#64748b;margin-bottom:4px;">Grand Total</div>
+          <div id="grandTotal" style="font-size:20px;font-weight:800;color:#B8732F;">LKR 0.00</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid #f1f5f9;">
+        <button type="button" class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+        <button type="button" class="btn btn-copper" onclick="confirmIssue()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          Confirm Issue
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="clearForm()" style="margin-left:auto;">Clear</button>
+      </div>
+    </div>
+
+    <!-- RECENT ISSUE NOTES CARD -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="font-size:14px;font-weight:700;color:#1e293b;margin:0;">Recent Issue Notes</h2>
+        <input type="text" placeholder="Search issue notes..." class="form-input" style="width:200px;font-size:12px;padding:6px 10px;" oninput="filterTable(this.value)">
+      </div>
+      <div style="max-height:320px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">
+        <table id="recentTable">
+          <thead>
+            <tr>
+              <th>Issue #</th>
+              <th>Date</th>
+              <th>From Store</th>
+              <th>Issued To</th>
+              <th>Purpose</th>
+              <th>Status</th>
+              <th style="text-align:center;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody">
+            <tr>
+              <td style="font-weight:600;color:#B8732F;font-size:12px;">ISN-2026-048</td>
+              <td>2026-06-14</td>
+              <td>Head Office Store</td>
+              <td>Ratnapura Site A</td>
+              <td style="color:#64748b;">Foundation works material supply</td>
+              <td><span class="badge badge-issued">Issued</span></td>
+              <td style="text-align:center;"><button class="btn btn-secondary btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#B8732F;font-size:12px;">ISN-2026-047</td>
+              <td>2026-06-13</td>
+              <td>Ratnapura Site A</td>
+              <td>K. Perera (Employee)</td>
+              <td style="color:#64748b;">PPE issue — safety gear</td>
+              <td><span class="badge badge-issued">Issued</span></td>
+              <td style="text-align:center;"><button class="btn btn-secondary btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#B8732F;font-size:12px;">ISN-2026-046</td>
+              <td>2026-06-12</td>
+              <td>Head Office Store</td>
+              <td>GAN-1234 (Excavator)</td>
+              <td style="color:#64748b;">Hydraulic oil refill — monthly</td>
+              <td><span class="badge badge-issued">Issued</span></td>
+              <td style="text-align:center;"><button class="btn btn-secondary btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#B8732F;font-size:12px;">ISN-2026-045</td>
+              <td>2026-06-11</td>
+              <td>Balangoda Site</td>
+              <td>Balangoda Site (Project)</td>
+              <td style="color:#64748b;">Diesel for generator operations</td>
+              <td><span class="badge badge-draft">Draft</span></td>
+              <td style="text-align:center;"><button class="btn btn-secondary btn-sm">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#B8732F;font-size:12px;">ISN-2026-044</td>
+              <td>2026-06-10</td>
+              <td>Head Office Store</td>
+              <td>Operations (Dept.)</td>
+              <td style="color:#64748b;">Stationery and safety consumables</td>
+              <td><span class="badge badge-issued">Issued</span></td>
+              <td style="text-align:center;"><button class="btn btn-secondary btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#B8732F;font-size:12px;">ISN-2026-043</td>
+              <td>2026-06-08</td>
+              <td>Ratnapura Site A</td>
+              <td>Colombo Office (Project)</td>
+              <td style="color:#64748b;">Rebar for column reinforcement</td>
+              <td><span class="badge badge-draft">Draft</span></td>
+              <td style="text-align:center;"><button class="btn btn-secondary btn-sm">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#94a3b8;text-align:right;">Showing 6 most recent issue notes</div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+var ITEMS = [
+  { name: 'Portland Cement 50kg',  available: 48,   unitCost: 1250 },
+  { name: 'Steel Rebar 12mm',      available: 85,   unitCost: 285  },
+  { name: 'Safety Helmet',         available: 35,   unitCost: 850  },
+  { name: 'Diesel Fuel',           available: 1240, unitCost: 340  },
+  { name: 'PPE Safety Vest',       available: 42,   unitCost: 450  },
+  { name: 'Hydraulic Oil 20L',     available: 12,   unitCost: 4500 },
+  { name: 'Engine Oil 5L',         available: 25,   unitCost: 2200 },
+  { name: 'Blasting Cable 100m',   available: 3,    unitCost: 8500 },
+  { name: 'Sand (Cubic Meter)',     available: 45,   unitCost: 3500 },
+  { name: 'Gravel 20mm',           available: 30,   unitCost: 2800 },
+  { name: 'Drill Bits Set',        available: 8,    unitCost: 12000 },
+  { name: 'Water Pump Gasket',     available: 6,    unitCost: 1800 },
+];
+
+var ISSUE_TO_OPTIONS = {
+  project:    ['Ratnapura Site A', 'Balangoda Site', 'Colombo Office'],
+  employee:   ['K. Perera', 'R. Silva', 'M. Jayawardena', 'N. Wickramasinghe', 'K. Dissanayake'],
+  vehicle:    ['GAN-1234 (Excavator)', 'GAN-5678 (Dump Truck)', 'CAB-4521 (Land Cruiser)', 'WP-8823 (Generator)'],
+  department: ['Operations', 'Administration', 'Finance', 'HR'],
+};
+
+function updateIssueTo() {
+  var type = document.getElementById('issueToType').value;
+  var sel  = document.getElementById('issueToName');
+  sel.innerHTML = '<option value="">-- Select --</option>';
+  if (type && ISSUE_TO_OPTIONS[type]) {
+    ISSUE_TO_OPTIONS[type].forEach(function(opt) {
+      var o = document.createElement('option');
+      o.value = opt; o.textContent = opt;
+      sel.appendChild(o);
+    });
+  }
+}
+
+function buildItemOptions(selectedIdx) {
+  var html = '<option value="">-- Select Item --</option>';
+  ITEMS.forEach(function(item, i) {
+    var sel = (i === selectedIdx) ? 'selected' : '';
+    html += '<option value="' + i + '" ' + sel + '>' + item.name + ' (' + item.available + ' avail.)</option>';
+  });
+  return html;
+}
+
+var rowCount = 0;
+
+function addRow(itemIdx, qty) {
+  rowCount++;
+  var id   = 'row_' + rowCount;
+  var item = (itemIdx !== undefined && itemIdx !== null) ? ITEMS[itemIdx] : null;
+  var qtyVal = qty !== undefined ? qty : 1;
+  var avail  = item ? item.available  : '';
+  var uc     = item ? item.unitCost   : '';
+  var lt     = item ? (qtyVal * item.unitCost) : '';
+  var ltFmt  = lt !== '' ? formatNum(lt) : '&mdash;';
+
+  var tr = document.createElement('tr');
+  tr.id = id;
+  tr.innerHTML =
+    '<td>' +
+      '<select class="line-input" onchange="onItemChange(this,\'' + id + '\')">' + buildItemOptions(itemIdx !== undefined ? itemIdx : -1) + '</select>' +
+    '</td>' +
+    '<td style="text-align:center;">' +
+      '<input type="number" min="1" value="' + qtyVal + '" class="line-input" style="width:70px;text-align:center;" oninput="onQtyChange(this,\'' + id + '\')">' +
+      '<div class="qty-warning" id="warn_' + id + '">Exceeds available stock!</div>' +
+    '</td>' +
+    '<td style="text-align:center;">' +
+      '<span id="avail_' + id + '" style="font-size:12px;color:#64748b;font-weight:600;">' + (avail !== '' ? avail + ' units' : '&mdash;') + '</span>' +
+    '</td>' +
+    '<td style="text-align:right;">' +
+      '<span id="uc_' + id + '" style="font-size:12px;color:#374151;font-weight:600;">' + (uc !== '' ? formatNum(uc) : '&mdash;') + '</span>' +
+    '</td>' +
+    '<td style="text-align:right;">' +
+      '<span id="lt_' + id + '" style="font-size:12px;font-weight:700;color:#1e293b;">' + ltFmt + '</span>' +
+    '</td>' +
+    '<td style="text-align:center;">' +
+      '<button type="button" onclick="removeRow(\'' + id + '\')" style="background:none;border:none;cursor:pointer;color:#ef4444;padding:4px;" title="Remove">' +
+        '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>' +
+      '</button>' +
+    '</td>';
+
+  document.getElementById('lineItemsBody').appendChild(tr);
+  if (item) validateQty(tr.querySelector('input[type=number]'), id, item.available);
+  updateTotal();
+}
+
+function removeRow(id) {
+  var row = document.getElementById(id);
+  if (row) row.remove();
+  updateTotal();
+}
+
+function onItemChange(select, rowId) {
+  var idx   = parseInt(select.value);
+  var item  = isNaN(idx) ? null : ITEMS[idx];
+  var availEl = document.getElementById('avail_' + rowId);
+  var ucEl    = document.getElementById('uc_'    + rowId);
+  var ltEl    = document.getElementById('lt_'    + rowId);
+  var qtyInput = select.closest('tr').querySelector('input[type=number]');
+  if (item) {
+    availEl.textContent = item.available + ' units';
+    ucEl.textContent    = formatNum(item.unitCost);
+    var qty = parseInt(qtyInput.value) || 0;
+    ltEl.textContent    = formatNum(qty * item.unitCost);
+    validateQty(qtyInput, rowId, item.available);
+  } else {
+    availEl.innerHTML = '&mdash;';
+    ucEl.innerHTML    = '&mdash;';
+    ltEl.innerHTML    = '&mdash;';
+    document.getElementById('warn_' + rowId).style.display = 'none';
+  }
+  updateTotal();
+}
+
+function onQtyChange(input, rowId) {
+  var row    = document.getElementById(rowId);
+  var select = row.querySelector('select');
+  var idx    = parseInt(select.value);
+  var item   = isNaN(idx) ? null : ITEMS[idx];
+  var ltEl   = document.getElementById('lt_' + rowId);
+  var qty    = parseInt(input.value) || 0;
+  if (item) {
+    ltEl.textContent = formatNum(qty * item.unitCost);
+    validateQty(input, rowId, item.available);
+  }
+  updateTotal();
+}
+
+function validateQty(input, rowId, available) {
+  var warn = document.getElementById('warn_' + rowId);
+  var qty  = parseInt(input.value) || 0;
+  if (qty > available) {
+    warn.style.display   = 'block';
+    input.style.borderColor = '#ef4444';
+  } else {
+    warn.style.display   = 'none';
+    input.style.borderColor = '';
+  }
+}
+
+function updateTotal() {
+  var total = 0;
+  document.querySelectorAll('#lineItemsBody tr').forEach(function(tr) {
+    var ltEl = document.getElementById('lt_' + tr.id);
+    if (ltEl && ltEl.textContent !== '—') {
+      var val = parseFloat(ltEl.textContent.replace(/,/g, '')) || 0;
+      total += val;
+    }
+  });
+  document.getElementById('grandTotal').textContent = 'LKR ' + formatNum(total);
+}
+
+function formatNum(n) {
+  return Number(n).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function filterTable(query) {
+  var rows = document.querySelectorAll('#recentTableBody tr');
+  var q    = query.toLowerCase();
+  rows.forEach(function(row) {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function confirmIssue() {
+  var from    = document.getElementById('fromStore').value;
+  var type    = document.getElementById('issueToType').value;
+  var name    = document.getElementById('issueToName').value;
+  var purpose = document.getElementById('purpose').value.trim();
+  var rows    = document.querySelectorAll('#lineItemsBody tr');
+  if (!from || !type || !name || !purpose) {
+    alert('Please fill in all required fields before confirming the issue.');
+    return;
+  }
+  if (rows.length === 0) {
+    alert('Please add at least one line item.');
+    return;
+  }
+  var hasWarning = false;
+  rows.forEach(function(tr) {
+    var warn = document.getElementById('warn_' + tr.id);
+    if (warn && warn.style.display === 'block') hasWarning = true;
+  });
+  if (hasWarning) {
+    if (!confirm('One or more items exceed available stock. Confirm anyway?')) return;
+  }
+  alert('Issue Note ISN-2026-049 confirmed successfully!\n\nStock levels would be updated in a real system.');
+}
+
+function saveDraft() {
+  alert('Draft saved successfully! Issue Note ISN-2026-049 (draft).');
+}
+
+function clearForm() {
+  if (confirm('Clear all form data?')) {
+    document.getElementById('fromStore').value = '';
+    document.getElementById('issueToType').value = '';
+    document.getElementById('issueToName').innerHTML = '<option value="">-- Select --</option>';
+    document.getElementById('purpose').value = '';
+    document.getElementById('lineItemsBody').innerHTML = '';
+    document.getElementById('grandTotal').textContent = 'LKR 0.00';
+    rowCount = 0;
+  }
+}
+
+// Init
+updateIssueTo();
+addRow(2, 5);
+</script>
+</body>
+</html>

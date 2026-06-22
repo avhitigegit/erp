@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budgets — R&amp;M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-ghost{background:transparent;color:#374151;border:1px solid #e2e8f0;} .btn-ghost:hover{background:#f1f5f9;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 12px;text-align:right;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+th:first-child{text-align:left;}
+th:last-child{background:#fffbeb;color:#92400e;}
+td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#374151;text-align:right;white-space:nowrap;}
+td:first-child{text-align:left;font-weight:600;color:#1e293b;}
+td:last-child{background:#fffbeb;font-weight:700;color:#92400e;}
+tr:hover td{background:#fafafa;}
+tr:hover td:last-child{background:#fef3c7;}
+.editable{cursor:pointer;border-radius:4px;padding:4px 6px;transition:background .12s;}
+.editable:hover{background:#f0fdf4;}
+.cell-editing{background:#f0fdf4 !important;}
+.edit-input{width:70px;padding:3px 6px;border:1.5px solid #B8732F;border-radius:4px;font-size:12px;font-family:inherit;text-align:right;outline:none;background:#fff;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-blue{background:#dbeafe;color:#1e40af;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18);}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+.progress-bar-track{background:#e2e8f0;border-radius:9999px;height:8px;overflow:hidden;flex:1;}
+.progress-bar-fill{height:100%;border-radius:9999px;transition:width .3s;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+<script src="../sidebar.js"></script>
+<script>initSidebar('budgets','../');</script>
+
+<div id="main-content" style="margin-left:240px;min-height:100vh;">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div style="font-size:16px;font-weight:700;color:#1e293b;">Budgets</div>
+      <div style="font-size:12px;color:#64748b;">Monthly budget planning and variance tracking</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;gap:0;border:1px solid #e2e8f0;border-radius:7px;overflow:hidden;">
+        <button class="btn btn-secondary" style="border-radius:0;border:none;background:#f1f5f9;color:#374151;">2024</button>
+        <button class="btn btn-secondary" style="border-radius:0;border:none;background:#f1f5f9;color:#374151;">2025</button>
+        <button class="btn btn-copper" style="border-radius:0;border:none;">2026</button>
+      </div>
+      <button class="btn btn-copper" onclick="openNewBudgetModal()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Budget
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:28px;">
+
+    <!-- Summary Stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+      <div class="card" style="padding:16px 18px;">
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;">Total Annual Budget</div>
+        <div style="font-size:22px;font-weight:800;color:#1e293b;margin-top:6px;">LKR 8,290k</div>
+      </div>
+      <div class="card" style="padding:16px 18px;">
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;">YTD Budget (Jun)</div>
+        <div style="font-size:22px;font-weight:800;color:#1e293b;margin-top:6px;">LKR 4,100k</div>
+      </div>
+      <div class="card" style="padding:16px 18px;">
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;">YTD Actual</div>
+        <div style="font-size:22px;font-weight:800;color:#1e293b;margin-top:6px;">LKR 3,840k</div>
+      </div>
+      <div class="card" style="padding:16px 18px;">
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;">Variance</div>
+        <div style="font-size:22px;font-weight:800;color:#10b981;margin-top:6px;">+ LKR 260k</div>
+        <div style="font-size:11px;color:#10b981;margin-top:2px;">Under budget</div>
+      </div>
+    </div>
+
+    <!-- Budget Grid Table -->
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:28px;">
+      <div style="padding:16px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#1e293b;">FY 2026 Budget Plan</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">Click any cell to edit the monthly budget value</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="exportBudget()">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="budget-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th>
+              <th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+              <th>Annual Total</th>
+            </tr>
+          </thead>
+          <tbody id="budget-tbody">
+            <!-- Rows injected by JS -->
+          </tbody>
+          <tfoot>
+            <tr id="budget-totals" style="background:#f8fafc;font-weight:700;">
+              <!-- Totals injected by JS -->
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Actual vs Budget Summary (Jun 2026) -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#1e293b;">Actual vs Budget — June 2026</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">Actual expenditure as a percentage of monthly budget</div>
+        </div>
+        <span class="badge badge-blue">Current Month</span>
+      </div>
+      <div id="variance-bars" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Bars injected by JS -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NEW BUDGET MODAL -->
+<div class="modal-overlay" id="new-budget-modal" onclick="handleOverlayClick(event,'new-budget-modal')">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#1e293b;">Create New Budget</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">Set up a budget plan for a fiscal year</div>
+      </div>
+      <button onclick="closeModal('new-budget-modal')" style="background:none;border:none;cursor:pointer;color:#64748b;padding:4px;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <label class="form-label">Fiscal Year <span style="color:#ef4444;">*</span></label>
+        <select class="form-input">
+          <option>2027</option>
+          <option>2028</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Budget Name</label>
+        <input class="form-input" type="text" placeholder="e.g. FY 2027 Operations Budget">
+      </div>
+      <div>
+        <label class="form-label">Copy from</label>
+        <select class="form-input">
+          <option value="">Start from scratch</option>
+          <option>FY 2026 Budget Plan</option>
+          <option>FY 2025 Budget Plan</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid #f1f5f9;">
+      <button class="btn btn-secondary" onclick="closeModal('new-budget-modal')">Cancel</button>
+      <button class="btn btn-copper" onclick="closeModal('new-budget-modal')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Create Budget
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Budget data: values in thousands (LKR k)
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+var budgetData = [
+  { cat: 'Field Operations', vals: [250,250,280,280,300,280,280,280,280,280,280,250] },
+  { cat: 'Vehicle & Fuel',   vals: [100,100,120,110,120,110,110,110,110,110,100,100] },
+  { cat: 'Office & Admin',   vals: [40,40,40,40,45,40,40,40,40,40,40,40] },
+  { cat: 'Labour',           vals: [180,180,180,180,180,200,180,180,180,180,180,180] },
+  { cat: 'Equipment',        vals: [80,80,100,90,80,80,80,80,80,80,80,80] },
+];
+
+// Actual Jun 2026 values (LKR k)
+var actualJun = {
+  'Field Operations': 262,
+  'Vehicle & Fuel':   98,
+  'Office & Admin':   37,
+  'Labour':           195,
+  'Equipment':        72,
+};
+
+var varColors = [
+  '#6366f1', '#10b981', '#f59e0b', '#B8732F', '#3b82f6'
+];
+
+function rowTotal(vals) {
+  return vals.reduce(function(s,v){ return s+v; }, 0);
+}
+
+function formatK(n) {
+  return n.toLocaleString() + 'k';
+}
+
+function buildTable() {
+  var tbody = document.getElementById('budget-tbody');
+  tbody.innerHTML = '';
+  budgetData.forEach(function(row, ri) {
+    var tr = document.createElement('tr');
+    var total = rowTotal(row.vals);
+    var cells = '<td>' + row.cat + '</td>';
+    row.vals.forEach(function(v, mi) {
+      cells += '<td class="editable" data-row="' + ri + '" data-col="' + mi + '" onclick="startEdit(this,' + ri + ',' + mi + ')">'
+             + '<span class="cell-value">' + formatK(v) + '</span></td>';
+    });
+    cells += '<td>' + formatK(total) + '</td>';
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+  buildTotals();
+}
+
+function buildTotals() {
+  var totalsRow = document.getElementById('budget-totals');
+  var colTotals = new Array(12).fill(0);
+  budgetData.forEach(function(row) {
+    row.vals.forEach(function(v, mi) { colTotals[mi] += v; });
+  });
+  var grandTotal = colTotals.reduce(function(s,v){return s+v;},0);
+  var html = '<td style="text-align:left;color:#374151;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Monthly Total</td>';
+  colTotals.forEach(function(t) {
+    html += '<td>' + formatK(t) + '</td>';
+  });
+  html += '<td>' + formatK(grandTotal) + '</td>';
+  totalsRow.innerHTML = html;
+}
+
+function startEdit(cell, ri, mi) {
+  if (cell.querySelector('.edit-input')) return;
+  var span = cell.querySelector('.cell-value');
+  var curVal = budgetData[ri].vals[mi];
+  var input = document.createElement('input');
+  input.type = 'number';
+  input.className = 'edit-input';
+  input.value = curVal;
+  input.min = 0;
+  cell.classList.add('cell-editing');
+  cell.innerHTML = '';
+  cell.appendChild(input);
+  input.focus();
+  input.select();
+
+  function commitEdit() {
+    var newVal = parseInt(input.value) || 0;
+    budgetData[ri].vals[mi] = newVal;
+    cell.classList.remove('cell-editing');
+    cell.innerHTML = '<span class="cell-value">' + formatK(newVal) + '</span>';
+    cell.onclick = function(){ startEdit(cell, ri, mi); };
+    // Update annual total for this row
+    var tr = cell.closest('tr');
+    var lastTd = tr.querySelector('td:last-child');
+    if (lastTd) lastTd.textContent = formatK(rowTotal(budgetData[ri].vals));
+    buildTotals();
+    buildVarianceBars();
+  }
+
+  input.addEventListener('blur', commitEdit);
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { input.blur(); }
+    if (e.key === 'Escape') {
+      cell.classList.remove('cell-editing');
+      cell.innerHTML = '<span class="cell-value">' + formatK(curVal) + '</span>';
+      cell.onclick = function(){ startEdit(cell, ri, mi); };
+    }
+  });
+}
+
+function buildVarianceBars() {
+  var container = document.getElementById('variance-bars');
+  container.innerHTML = '';
+  budgetData.forEach(function(row, ri) {
+    var budgetVal = row.vals[5]; // June index = 5
+    var actual = actualJun[row.cat] || 0;
+    var pct = budgetVal > 0 ? Math.round((actual / budgetVal) * 100) : 0;
+    var overBudget = pct > 100;
+    var fillColor = overBudget ? '#ef4444' : (pct >= 85 ? '#f59e0b' : varColors[ri]);
+    var fillPct = Math.min(pct, 100);
+
+    var div = document.createElement('div');
+    div.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">'
+      + '<span style="font-size:13px;font-weight:600;color:#374151;">' + row.cat + '</span>'
+      + '<div style="display:flex;align-items:center;gap:12px;">'
+      + '<span style="font-size:12px;color:#64748b;">Actual: <strong style="color:#1e293b;">LKR ' + actual.toLocaleString() + 'k</strong></span>'
+      + '<span style="font-size:12px;color:#64748b;">Budget: <strong style="color:#1e293b;">LKR ' + budgetVal.toLocaleString() + 'k</strong></span>'
+      + '<span style="font-size:12px;font-weight:700;color:' + (overBudget ? '#ef4444' : '#065f46') + ';">' + pct + '%</span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="progress-bar-track">'
+      + '<div class="progress-bar-fill" style="width:' + fillPct + '%;background:' + fillColor + ';"></div>'
+      + '</div>';
+    container.appendChild(div);
+  });
+}
+
+function openNewBudgetModal() {
+  document.getElementById('new-budget-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function handleOverlayClick(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+function exportBudget() {
+  alert('Budget export feature — CSV download would be triggered here.');
+}
+
+// Init
+buildTable();
+buildVarianceBars();
+</script>
+</body>
+</html>

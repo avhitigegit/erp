@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Attendance — R&M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* Attendance grid styles */
+.att-table{border-collapse:collapse;font-size:12px;white-space:nowrap;}
+.att-table th{background:#f8fafc;color:#64748b;font-weight:600;font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:7px 6px;text-align:center;border:1px solid #e2e8f0;position:sticky;top:0;z-index:5;}
+.att-table th.sticky-col{position:sticky;left:0;z-index:10;background:#f8fafc;text-align:left;min-width:140px;padding-left:12px;}
+.att-table th.sticky-col2{position:sticky;left:140px;z-index:10;background:#f8fafc;min-width:60px;}
+.att-table td{border:1px solid #f1f5f9;padding:0;text-align:center;vertical-align:middle;}
+.att-table td.sticky-col{position:sticky;left:0;z-index:4;background:#fff;text-align:left;padding:8px 12px;font-weight:600;color:#1e293b;font-size:12px;min-width:140px;border-right:1px solid #e2e8f0;}
+.att-table td.sticky-col2{position:sticky;left:140px;z-index:4;background:#fff;font-size:11px;color:#64748b;min-width:60px;border-right:1px solid #e2e8f0;padding:8px 6px;}
+.att-table tr:hover td.sticky-col,.att-table tr:hover td.sticky-col2{background:#fafafa;}
+
+/* Status cell */
+.att-cell{display:flex;align-items:center;justify-content:center;width:32px;height:34px;font-size:10px;font-weight:700;cursor:pointer;margin:0 auto;border-radius:4px;transition:opacity .1s;user-select:none;}
+.att-cell:hover{opacity:.8;}
+.att-cell.present  {background:#f0fdf4;color:#16a34a;}
+.att-cell.absent   {background:#fff1f2;color:#dc2626;}
+.att-cell.half_day {background:#fffbeb;color:#d97706;}
+.att-cell.on_leave {background:#eff6ff;color:#2563eb;}
+.att-cell.holiday  {background:#f1f5f9;color:#64748b;}
+.att-cell.weekend  {background:#f8fafc;color:#cbd5e1;cursor:default;}
+
+/* Totals cell */
+.tot-cell{padding:6px 8px;font-size:11px;min-width:70px;}
+.tot-row td{background:#f8fafc!important;font-weight:600;font-size:11px;color:#374151;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:200;display:none;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+.toast.show{display:flex;}
+</style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+
+<div id="main-content" style="margin-left:240px;">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div style="font-size:16px;font-weight:700;color:#1e293b;">Attendance</div>
+      <div style="font-size:12px;color:#94a3b8;">Monthly attendance register</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="btn btn-secondary" onclick="exportAttendance()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="btn btn-copper" onclick="saveAttendance()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Attendance
+      </button>
+    </div>
+  </div>
+
+  <!-- Page content -->
+  <div style="padding:24px 28px;">
+
+    <!-- Controls -->
+    <div class="card" style="margin-bottom:20px;">
+      <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;">
+        <div>
+          <label class="form-label">Month</label>
+          <select class="form-input" id="monthSel" style="width:160px;" onchange="renderGrid()">
+            <option value="2026-06" selected>June 2026</option>
+            <option value="2026-05">May 2026</option>
+            <option value="2026-04">April 2026</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Site</label>
+          <select class="form-input" id="siteSel" style="width:190px;" onchange="renderGrid()">
+            <option value="">All Sites</option>
+            <option value="Head Office">Head Office</option>
+            <option value="Ratnapura Site A">Ratnapura Site A</option>
+            <option value="Balangoda Site">Balangoda Site</option>
+          </select>
+        </div>
+        <div style="margin-left:auto;">
+          <!-- Legend -->
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:600;color:#64748b;">Legend:</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;"><span style="background:#f0fdf4;color:#16a34a;padding:1px 7px;border-radius:4px;font-weight:700;">P</span> Present</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;"><span style="background:#fff1f2;color:#dc2626;padding:1px 7px;border-radius:4px;font-weight:700;">A</span> Absent</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;"><span style="background:#fffbeb;color:#d97706;padding:1px 7px;border-radius:4px;font-weight:700;">HD</span> Half Day</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;"><span style="background:#eff6ff;color:#2563eb;padding:1px 7px;border-radius:4px;font-weight:700;">L</span> On Leave</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;"><span style="background:#f1f5f9;color:#64748b;padding:1px 7px;border-radius:4px;font-weight:700;">H</span> Holiday</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;"><span style="background:#f8fafc;color:#cbd5e1;padding:1px 7px;border-radius:4px;font-weight:700;">—</span> Weekend</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="overflow-x:auto;max-height:600px;overflow-y:auto;">
+        <table class="att-table" id="attGrid"></table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  Attendance saved successfully.
+</div>
+
+<script src="../sidebar.js"></script>
+<script>initSidebar('attendance','../');</script>
+<script>
+// Employees (10 for attendance)
+var EMP = [
+  {num:'EMP-001', name:'Nimal Wickramasinghe', site:'Head Office'},
+  {num:'EMP-002', name:'Kumara Dissanayake',   site:'Ratnapura Site A'},
+  {num:'EMP-003', name:'Priya Jayawardena',    site:'Head Office'},
+  {num:'EMP-004', name:'Randika Silva',        site:'Head Office'},
+  {num:'EMP-005', name:'Amali Perera',         site:'Head Office'},
+  {num:'EMP-006', name:'Thilina Bandara',      site:'Balangoda Site'},
+  {num:'EMP-007', name:'Kamali Rathnayake',    site:'Head Office'},
+  {num:'EMP-008', name:'Dilshan Fernando',     site:'Ratnapura Site A'},
+  {num:'EMP-009', name:'Suresh Mendis',        site:'Ratnapura Site A'},
+  {num:'EMP-014', name:'Indunil Wijesinghe',   site:'Ratnapura Site A'},
+];
+
+// June 2026: days 1-30
+// Day-of-week for June 2026: June 1 = Monday (1), so:
+// Sundays: 7,14,21,28  Saturdays: 6,13,20,27
+// We mark Sat & Sun as 'weekend'
+function getDayType(day) {
+  // June 1 2026 = Monday (getDay=1)
+  var d = new Date(2026, 5, day);
+  var dow = d.getDay(); // 0=Sun,6=Sat
+  if (dow === 0 || dow === 6) return 'weekend';
+  return null;
+}
+
+// Build initial attendance data: attendanceData[empIdx][day] = status
+// Status: 'present','absent','half_day','on_leave','weekend'
+var attendanceData = [];
+
+// Default: all weekdays = present
+for (var i=0; i<EMP.length; i++) {
+  var row = {};
+  for (var d=1; d<=30; d++) {
+    var dt = getDayType(d);
+    row[d] = dt === 'weekend' ? 'weekend' : 'present';
+  }
+  attendanceData.push(row);
+}
+
+// EMP-001 (idx 0): on_leave days 3-4
+attendanceData[0][3] = 'on_leave';
+attendanceData[0][4] = 'on_leave';
+
+// EMP-002 (idx 1): all present (default)
+
+// EMP-003 (idx 2): half_day day 9 (Mon), absent day 22 (Mon)
+attendanceData[2][9]  = 'half_day';
+attendanceData[2][22] = 'absent';
+
+// EMP-004 (idx 3): on_leave days 16-17
+attendanceData[3][16] = 'on_leave';
+attendanceData[3][17] = 'on_leave';
+
+// EMP-005 (idx 4): absent day 5, half_day day 11
+attendanceData[4][5]  = 'absent';
+attendanceData[4][11] = 'half_day';
+
+// EMP-006 (idx 5): on_leave days 23-25
+attendanceData[5][23] = 'on_leave';
+attendanceData[5][24] = 'on_leave';
+attendanceData[5][25] = 'on_leave';
+
+// EMP-007 (idx 6): half_day day 2, absent day 18
+attendanceData[6][2]  = 'half_day';
+attendanceData[6][18] = 'absent';
+
+// EMP-008 (idx 7): absent day 10, 19
+attendanceData[7][10] = 'absent';
+attendanceData[7][19] = 'absent';
+
+// EMP-009 (idx 8): on_leave days 12, half_day day 26
+attendanceData[8][12] = 'on_leave';
+attendanceData[8][26] = 'half_day';
+
+// EMP-014 (idx 9): absent day 3, on_leave days 30
+attendanceData[9][3]  = 'absent';
+attendanceData[9][30] = 'on_leave';
+
+var STATUS_CYCLE = ['present','absent','half_day','on_leave'];
+var STATUS_LABEL = {present:'P', absent:'A', half_day:'HD', on_leave:'L', holiday:'H', weekend:'—'};
+
+function cellClass(s) { return 'att-cell '+s; }
+
+function computeTotals(empIdx) {
+  var row = attendanceData[empIdx];
+  var t = {present:0, on_leave:0, absent:0, half_day:0};
+  for (var d=1; d<=30; d++) {
+    var s = row[d];
+    if (t[s] !== undefined) t[s]++;
+  }
+  return t;
+}
+
+function renderGrid() {
+  var siteFil = document.getElementById('siteSel').value;
+  var grid = document.getElementById('attGrid');
+
+  // Days header
+  var days = [];
+  for (var d=1; d<=30; d++) days.push(d);
+
+  var html = '<thead><tr>';
+  html += '<th class="sticky-col">Employee</th>';
+  html += '<th class="sticky-col2">Emp #</th>';
+  for (var d=1; d<=30; d++) {
+    var dt = new Date(2026,5,d);
+    var dow = ['Su','Mo','Tu','We','Th','Fr','Sa'][dt.getDay()];
+    var isWe = (dt.getDay()===0||dt.getDay()===6);
+    html += '<th style="min-width:34px;'+(isWe?'color:#cbd5e1;':'')+'">'+d+'<br><span style="font-size:9px;font-weight:400;">'+dow+'</span></th>';
+  }
+  html += '<th style="min-width:90px;background:#f8fafc;position:sticky;right:0;z-index:6;">Totals</th>';
+  html += '</tr></thead><tbody>';
+
+  var shown = 0;
+  for (var i=0; i<EMP.length; i++) {
+    if (siteFil && EMP[i].site !== siteFil) continue;
+    shown++;
+    var tot = computeTotals(i);
+    html += '<tr>';
+    html += '<td class="sticky-col">'+EMP[i].name+'</td>';
+    html += '<td class="sticky-col2" style="font-size:11px;color:#64748b;">'+EMP[i].num+'</td>';
+    for (var d=1; d<=30; d++) {
+      (function(empIdx, day) {
+        var s = attendanceData[empIdx][day];
+        var lbl = STATUS_LABEL[s] || s;
+        html += '<td><div class="'+cellClass(s)+'" onclick="cycleStatus('+empIdx+','+day+',this)">'+lbl+'</div></td>';
+      })(i, d);
+    }
+    html += '<td class="tot-cell" style="position:sticky;right:0;background:#f8fafc;border-left:1px solid #e2e8f0;font-size:11px;">'
+      +'<div style="color:#16a34a;">P:'+tot.present+'</div>'
+      +'<div style="color:#2563eb;">L:'+tot.on_leave+'</div>'
+      +'<div style="color:#dc2626;">A:'+tot.absent+'</div>'
+      +'<div style="color:#d97706;">HD:'+tot.half_day+'</div>'
+      +'</td>';
+    html += '</tr>';
+  }
+
+  // Summary totals row
+  if (shown > 0) {
+    var sums = {present:0,on_leave:0,absent:0,half_day:0};
+    for (var i=0; i<EMP.length; i++) {
+      if (siteFil && EMP[i].site !== siteFil) continue;
+      var t2 = computeTotals(i);
+      sums.present   += t2.present;
+      sums.on_leave  += t2.on_leave;
+      sums.absent    += t2.absent;
+      sums.half_day  += t2.half_day;
+    }
+    html += '<tr class="tot-row">';
+    html += '<td class="sticky-col" style="font-weight:700;font-size:12px;color:#374151;background:#f8fafc!important;">Totals</td>';
+    html += '<td class="sticky-col2" style="background:#f8fafc!important;"></td>';
+    for (var d=1; d<=30; d++) {
+      var dt2 = new Date(2026,5,d);
+      var isWe2 = (dt2.getDay()===0||dt2.getDay()===6);
+      if (isWe2) { html += '<td style="background:#f8fafc;"></td>'; continue; }
+      // count present for this day
+      var dayPresent = 0;
+      for (var i=0; i<EMP.length; i++) {
+        if (siteFil && EMP[i].site !== siteFil) continue;
+        if (attendanceData[i][d]==='present') dayPresent++;
+      }
+      html += '<td style="background:#f8fafc;font-size:10px;font-weight:600;color:#64748b;padding:4px;">'+dayPresent+'</td>';
+    }
+    html += '<td style="background:#f8fafc;font-size:11px;font-weight:700;padding:6px 8px;position:sticky;right:0;border-left:1px solid #e2e8f0;">'
+      +'<div style="color:#16a34a;">P:'+sums.present+'</div>'
+      +'<div style="color:#2563eb;">L:'+sums.on_leave+'</div>'
+      +'<div style="color:#dc2626;">A:'+sums.absent+'</div>'
+      +'<div style="color:#d97706;">HD:'+sums.half_day+'</div>'
+      +'</td>';
+    html += '</tr>';
+  }
+
+  html += '</tbody>';
+  grid.innerHTML = html;
+}
+
+function cycleStatus(empIdx, day, el) {
+  var cur = attendanceData[empIdx][day];
+  if (cur === 'weekend') return;
+  var idx = STATUS_CYCLE.indexOf(cur);
+  var next = STATUS_CYCLE[(idx+1) % STATUS_CYCLE.length];
+  attendanceData[empIdx][day] = next;
+  el.className = cellClass(next);
+  el.textContent = STATUS_LABEL[next];
+  // update totals for that row
+  updateRowTotals(empIdx);
+}
+
+function updateRowTotals(empIdx) {
+  // Re-render is simpler for a prototype
+  renderGrid();
+}
+
+function saveAttendance() {
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+function exportAttendance() {
+  alert('Attendance export feature — CSV download would be triggered here.');
+}
+
+renderGrid();
+</script>
+</body>
+</html>

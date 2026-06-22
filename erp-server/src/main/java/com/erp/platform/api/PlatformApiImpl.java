@@ -66,4 +66,19 @@ class PlatformApiImpl implements PlatformApi {
     public BigDecimal getDirectPurchaseThreshold() {
         return BigDecimal.valueOf(appSettingService.getDirectPurchaseThreshold());
     }
+
+    @Override
+    public double getEpfEmployeeRate() {
+        return appSettingService.getEpfEmployeeRate();
+    }
+
+    @Override
+    public double getEpfEmployerRate() {
+        return appSettingService.getEpfEmployerRate();
+    }
+
+    @Override
+    public double getEtfRate() {
+        return appSettingService.getEtfRate();
+    }
 }

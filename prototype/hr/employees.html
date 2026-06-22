@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Employees — R&M ERP</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#f1f5f9;margin:0;}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;}
+.btn-copper{background:#B8732F;color:#fff;} .btn-copper:hover{background:#9e612a;}
+.btn-secondary{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-secondary:hover{background:#e2e8f0;}
+.btn-success{background:#10b981;color:#fff;} .btn-danger{background:#ef4444;color:#fff;}
+.btn-sm{padding:4px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0;}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#374151;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;}
+.badge-draft{background:#f1f5f9;color:#475569;} .badge-pending{background:#fef3c7;color:#92400e;}
+.badge-approved{background:#d1fae5;color:#065f46;} .badge-rejected{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;} .badge-purple{background:#ede9fe;color:#6d28d9;}
+.badge-orange{background:#ffedd5;color:#9a3412;} .badge-amber{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;} .badge-green{background:#d1fae5;color:#065f46;}
+.badge-gray{background:#f1f5f9;color:#475569;}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:4px;}
+.form-input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;color:#1e293b;background:#fff;outline:none;}
+.form-input:focus{border-color:#B8732F;box-shadow:0 0 0 3px rgba(184,115,47,.12);}
+select.form-input{appearance:auto;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+.section-title{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;}
+</style>
+</head>
+<body>
+
+<div id="sidebar-container"></div>
+
+<div id="main-content" style="margin-left:240px;">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div style="font-size:16px;font-weight:700;color:#1e293b;">Employees</div>
+      <div style="font-size:12px;color:#94a3b8;">Workforce directory</div>
+    </div>
+    <button class="btn btn-copper" onclick="openModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Employee
+    </button>
+  </div>
+
+  <!-- Page content -->
+  <div style="padding:24px 28px;">
+
+    <!-- Summary cards -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+      <div class="card" style="border-left:4px solid #3b82f6;">
+        <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:6px;">TOTAL EMPLOYEES</div>
+        <div style="font-size:28px;font-weight:700;color:#1e293b;">48</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px;">All registered staff</div>
+      </div>
+      <div class="card" style="border-left:4px solid #10b981;">
+        <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:6px;">ACTIVE</div>
+        <div style="font-size:28px;font-weight:700;color:#1e293b;">45</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Currently employed</div>
+      </div>
+      <div class="card" style="border-left:4px solid #f59e0b;">
+        <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:6px;">ON LEAVE</div>
+        <div style="font-size:28px;font-weight:700;color:#1e293b;">3</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Currently on leave</div>
+      </div>
+    </div>
+
+    <!-- Filters + table -->
+    <div class="card">
+      <!-- Filters -->
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end;">
+        <div>
+          <label class="form-label">Employee Type</label>
+          <select class="form-input" id="filterType" style="width:160px;" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="permanent">Permanent</option>
+            <option value="contract">Contract</option>
+            <option value="casual_daily">Casual Daily</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Site</label>
+          <select class="form-input" id="filterSite" style="width:190px;" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="Head Office">Head Office</option>
+            <option value="Ratnapura Site A">Ratnapura Site A</option>
+            <option value="Balangoda Site">Balangoda Site</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Status</label>
+          <select class="form-input" id="filterStatus" style="width:130px;" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:flex-end;">
+          <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Clear Filters</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div style="max-height:500px;overflow-y:auto;">
+        <table id="empTable">
+          <thead>
+            <tr>
+              <th>Emp #</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Designation</th>
+              <th>Site</th>
+              <th>Join Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="empBody"></tbody>
+        </table>
+      </div>
+      <div id="noResults" style="display:none;text-align:center;padding:40px;color:#94a3b8;font-size:13px;">No employees match the selected filters.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#1e293b;">Add Employee</div>
+        <div style="font-size:12px;color:#94a3b8;">Register a new employee</div>
+      </div>
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;">&times;</button>
+    </div>
+
+    <!-- Section: Personal -->
+    <div style="margin-bottom:20px;">
+      <div class="section-title">Personal Information</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label class="form-label">Full Name *</label>
+          <input class="form-input" type="text" placeholder="e.g. Nimal Wickramasinghe"/>
+        </div>
+        <div>
+          <label class="form-label">NIC Number *</label>
+          <input class="form-input" type="text" placeholder="e.g. 901234567V"/>
+        </div>
+        <div>
+          <label class="form-label">Phone *</label>
+          <input class="form-input" type="tel" placeholder="e.g. 0771234567"/>
+        </div>
+        <div>
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="e.g. nimal@example.com"/>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label class="form-label">Emergency Contact</label>
+          <input class="form-input" type="text" placeholder="Name and phone number"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Employment -->
+    <div style="margin-bottom:20px;">
+      <div class="section-title">Employment Details</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label class="form-label">Employee Type *</label>
+          <select class="form-input" id="modalEmpType" onchange="togglePayrollField()">
+            <option value="">Select type</option>
+            <option value="permanent">Permanent</option>
+            <option value="contract">Contract</option>
+            <option value="casual_daily">Casual Daily</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Designation *</label>
+          <input class="form-input" type="text" placeholder="e.g. Site Supervisor"/>
+        </div>
+        <div>
+          <label class="form-label">Site *</label>
+          <select class="form-input">
+            <option value="">Select site</option>
+            <option>Head Office</option>
+            <option>Ratnapura Site A</option>
+            <option>Balangoda Site</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Join Date *</label>
+          <input class="form-input" type="date"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Payroll -->
+    <div style="margin-bottom:20px;">
+      <div class="section-title">Payroll</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div id="fieldBasicSalary">
+          <label class="form-label">Basic Salary (LKR / month)</label>
+          <input class="form-input" type="number" placeholder="e.g. 75000"/>
+        </div>
+        <div id="fieldDailyRate" style="display:none;">
+          <label class="form-label">Daily Rate (LKR / day)</label>
+          <input class="form-input" type="number" placeholder="e.g. 1750"/>
+        </div>
+        <div>
+          <label class="form-label">EPF Applicable</label>
+          <select class="form-input">
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Bank -->
+    <div style="margin-bottom:24px;">
+      <div class="section-title">Bank Details</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label class="form-label">Bank Name</label>
+          <input class="form-input" type="text" placeholder="e.g. Commercial Bank"/>
+        </div>
+        <div>
+          <label class="form-label">Branch</label>
+          <input class="form-input" type="text" placeholder="e.g. Colombo 03"/>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label class="form-label">Account Number</label>
+          <input class="form-input" type="text" placeholder="e.g. 1234567890"/>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-copper" onclick="saveEmployee()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Employee
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../sidebar.js"></script>
+<script>initSidebar('employees','../');</script>
+<script>
+var employees = [
+  {num:'EMP-001',name:'Nimal Wickramasinghe', type:'permanent',    designation:'Store Manager',       site:'Head Office',      join:'2019-03-15',status:'Active'},
+  {num:'EMP-002',name:'Kumara Dissanayake',   type:'permanent',    designation:'Site Supervisor',     site:'Ratnapura Site A', join:'2020-07-01',status:'Active'},
+  {num:'EMP-003',name:'Priya Jayawardena',    type:'permanent',    designation:'Finance Officer',     site:'Head Office',      join:'2021-01-10',status:'Active'},
+  {num:'EMP-004',name:'Randika Silva',        type:'contract',     designation:'Procurement Officer', site:'Head Office',      join:'2022-04-05',status:'Active'},
+  {num:'EMP-005',name:'Amali Perera',         type:'permanent',    designation:'HR Manager',          site:'Head Office',      join:'2018-09-20',status:'Active'},
+  {num:'EMP-006',name:'Thilina Bandara',      type:'contract',     designation:'Site Engineer',       site:'Balangoda Site',   join:'2023-02-15',status:'Active'},
+  {num:'EMP-007',name:'Kamali Rathnayake',    type:'permanent',    designation:'Accountant',          site:'Head Office',      join:'2020-11-30',status:'Active'},
+  {num:'EMP-008',name:'Dilshan Fernando',     type:'casual_daily', designation:'Labourer',            site:'Ratnapura Site A', join:'2026-01-03',status:'Active'},
+  {num:'EMP-009',name:'Suresh Mendis',        type:'casual_daily', designation:'Labourer',            site:'Ratnapura Site A', join:'2026-01-03',status:'Active'},
+  {num:'EMP-010',name:'Lakshan De Silva',     type:'contract',     designation:'Driver',              site:'Head Office',      join:'2022-08-12',status:'Active'},
+  {num:'EMP-011',name:'Ruwan Gunawardena',    type:'permanent',    designation:'Operations Manager',  site:'Head Office',      join:'2017-06-01',status:'Active'},
+  {num:'EMP-012',name:'Nadeeka Peiris',       type:'casual_daily', designation:'Data Entry Operator', site:'Head Office',      join:'2025-11-01',status:'Active'},
+  {num:'EMP-013',name:'Chathura Pathirana',   type:'contract',     designation:'Site Technician',     site:'Balangoda Site',   join:'2024-03-20',status:'Active'},
+  {num:'EMP-014',name:'Indunil Wijesinghe',   type:'permanent',    designation:'Safety Officer',      site:'Ratnapura Site A', join:'2021-05-15',status:'Active'},
+  {num:'EMP-015',name:'Malsha Herath',        type:'contract',     designation:'Admin Assistant',     site:'Head Office',      join:'2023-09-10',status:'Inactive'},
+];
+
+function typeBadge(t) {
+  if (t==='permanent')    return '<span class="badge badge-blue">Permanent</span>';
+  if (t==='contract')     return '<span class="badge badge-purple">Contract</span>';
+  if (t==='casual_daily') return '<span class="badge badge-orange">Casual Daily</span>';
+  return '<span class="badge badge-gray">'+t+'</span>';
+}
+function statusBadge(s) {
+  return s==='Active'
+    ? '<span class="badge badge-green">Active</span>'
+    : '<span class="badge badge-gray">Inactive</span>';
+}
+
+function renderTable(data) {
+  var tbody  = document.getElementById('empBody');
+  var noRes  = document.getElementById('noResults');
+  if (!data.length) { tbody.innerHTML=''; noRes.style.display='block'; return; }
+  noRes.style.display = 'none';
+  tbody.innerHTML = data.map(function(e) {
+    return '<tr>'
+      +'<td style="font-weight:600;color:#475569;font-size:12px;">'+e.num+'</td>'
+      +'<td style="font-weight:600;">'+e.name+'</td>'
+      +'<td>'+typeBadge(e.type)+'</td>'
+      +'<td>'+e.designation+'</td>'
+      +'<td>'+e.site+'</td>'
+      +'<td style="color:#64748b;">'+e.join+'</td>'
+      +'<td>'+statusBadge(e.status)+'</td>'
+      +'<td><div style="display:flex;gap:6px;">'
+      +'<button class="btn btn-secondary btn-sm">View</button>'
+      +'<button class="btn btn-secondary btn-sm">Edit</button>'
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function applyFilters() {
+  var t = document.getElementById('filterType').value;
+  var s = document.getElementById('filterSite').value;
+  var st= document.getElementById('filterStatus').value;
+  renderTable(employees.filter(function(e) {
+    if (t  && e.type   !== t)  return false;
+    if (s  && e.site   !== s)  return false;
+    if (st && e.status !== st) return false;
+    return true;
+  }));
+}
+
+function clearFilters() {
+  document.getElementById('filterType').value='';
+  document.getElementById('filterSite').value='';
+  document.getElementById('filterStatus').value='';
+  renderTable(employees);
+}
+
+function openModal()  { document.getElementById('addModal').classList.add('open'); }
+function closeModal() { document.getElementById('addModal').classList.remove('open'); }
+
+function togglePayrollField() {
+  var t = document.getElementById('modalEmpType').value;
+  document.getElementById('fieldBasicSalary').style.display = (t==='casual_daily') ? 'none'  : 'block';
+  document.getElementById('fieldDailyRate').style.display   = (t==='casual_daily') ? 'block' : 'none';
+}
+
+function saveEmployee() {
+  alert('Employee saved successfully.');
+  closeModal();
+}
+
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target===this) closeModal();
+});
+
+renderTable(employees);
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ package com.erp.procurement.application;
 
 import com.erp.platform.api.HasPermission;
 import com.erp.platform.api.PlatformApi;
+import com.erp.procurement.SupplierBalancePort;
 import com.erp.procurement.domain.Supplier;
 import com.erp.procurement.infrastructure.SupplierRepository;
 import com.erp.procurement.web.dto.CreateSupplierRequest;
@@ -22,7 +23,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class SupplierService {
+public class SupplierService implements SupplierBalancePort {
 
     private final SupplierRepository supplierRepository;
     private final PlatformApi platformApi;
